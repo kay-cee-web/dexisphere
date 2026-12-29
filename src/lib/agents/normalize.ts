@@ -32,6 +32,7 @@ export function toAgentPayload(input: AgentInput) {
   if (input.isActive !== undefined) payload.is_active = input.isActive;
   if (input.sendingEnabled !== undefined) payload.sending_enabled = input.sendingEnabled;
   if (input.isPrivate !== undefined) payload.is_private = input.isPrivate;
+  if (input.copyKnowledgeFrom) payload.copy_knowledge_from = Number(input.copyKnowledgeFrom);
   return payload;
 }
 

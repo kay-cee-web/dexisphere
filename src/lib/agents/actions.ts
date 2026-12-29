@@ -98,9 +98,10 @@ export async function deleteAgent(id: string) {
   }
 }
 
-/** Everything the API lets us copy. Channels, history and stats stay on the original. */
+/** Everything the API lets us copy, knowledge included. Channels, history and stats stay on the original. */
 const copyOf = (agent: Agent, name: string): AgentInput => ({
   name,
+  copyKnowledgeFrom: agent.id,
   instructions: agent.instructions,
   isActive: agent.isActive,
   sendingEnabled: agent.sendingEnabled,

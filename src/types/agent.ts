@@ -52,7 +52,10 @@ export type Agent = {
 };
 
 /** Fields that can be written back with POST/PUT /agents. */
-export type AgentInput = Partial<Pick<Agent, "name" | "instructions" | "model" | "isActive" | "sendingEnabled" | "isPrivate">>;
+export type AgentInput = Partial<Pick<Agent, "name" | "instructions" | "model" | "isActive" | "sendingEnabled" | "isPrivate">> & {
+  /** On create only: the copy starts with what this agent knows (its Knowledge tab). */
+  copyKnowledgeFrom?: string;
+};
 
 /** Activity counters from GET /agents/{id}. */
 export type AgentStats = {

@@ -1,4 +1,4 @@
-import { CheckSquare, Coins, LayoutTemplate, Mail, MessageSquare, Search, Users, type LucideIcon } from "lucide-react";
+import { BookOpen, CheckSquare, Coins, LayoutTemplate, Mail, MessageSquare, Search, Users, type LucideIcon } from "lucide-react";
 import type { InviteRole, LimitKey, WorkspaceRole } from "@/types/workspace";
 
 export const ROLE_LABEL: Record<WorkspaceRole, string> = {
@@ -34,4 +34,5 @@ export const LIMITS: { key: LimitKey; title: string; Icon: LucideIcon }[] = [
   { key: "leads", title: "Customer searches", Icon: Search },
   { key: "tasks", title: "Tasks", Icon: CheckSquare },
   { key: "teams", title: "Team members", Icon: Users },
+  { key: "knowledge", title: "Knowledge space (MB)", Icon: BookOpen },
 ];

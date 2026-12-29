@@ -8,7 +8,7 @@ type Row = Record<string, unknown>;
 
 const ROLES: WorkspaceRole[] = ["owner", "admin", "editor", "viewer"];
 const STATUSES: InviteStatus[] = ["pending", "accepted", "expired", "revoked"];
-export const LIMIT_KEYS: LimitKey[] = ["tokens", "emails", "sms", "funnels", "leads", "tasks", "teams"];
+export const LIMIT_KEYS: LimitKey[] = ["tokens", "emails", "sms", "funnels", "leads", "tasks", "teams", "knowledge"];
 
 export const toRole = (value: unknown): WorkspaceRole =>
   ROLES.includes(value as WorkspaceRole) ? (value as WorkspaceRole) : "viewer";

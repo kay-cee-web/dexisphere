@@ -26,7 +26,7 @@ export type Workspace = {
 export type WorkspaceAllowance = { used: number; limit: number | null };
 
 /** The movable limits, in the order they're shown. */
-export type LimitKey = "tokens" | "emails" | "sms" | "funnels" | "leads" | "tasks" | "teams";
+export type LimitKey = "tokens" | "emails" | "sms" | "funnels" | "leads" | "tasks" | "teams" | "knowledge";
 
 export type UsageLimit = {
   /** Null for the main workspace's tokens, which are a running balance. */
