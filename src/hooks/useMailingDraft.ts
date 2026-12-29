@@ -70,7 +70,8 @@ export function useMailingDraft(mailing: Mailing | null, newsletter: Newsletter 
     }
   }
 
-  const save = (fallback: SenderValue) => run("save", fallback, async () => "Draft saved.", "Could not save the email");
+  const save = (fallback: SenderValue) =>
+    run("save", fallback, async () => (mailing?.status === "scheduled" ? "Changes saved. It still goes out at the scheduled time." : "Draft saved."), "Could not save the email");
   const test = (fallback: SenderValue, email: string) =>
     run("test", fallback, (mailingId) => testMailing(mailingId, email.trim() || undefined), "Could not send the test");
   const send = async (fallback: SenderValue, at?: string) => {
@@ -95,7 +96,10 @@ export function useMailingDraft(mailing: Mailing | null, newsletter: Newsletter 
     }
   }
 
-  return { subject, setSubject, body, setBody, listId, setListId, sender, setSender, busy, problem, save, test, send, write };
+  /** Set when this is a scheduled send being changed: saving keeps that time. */
+  const scheduledAt = mailing?.status === "scheduled" ? mailing.scheduledAt : "";
+
+  return { subject, setSubject, body, setBody, listId, setListId, sender, setSender, busy, problem, scheduledAt, save, test, send, write };
 }
 
 export type MailingDraft = ReturnType<typeof useMailingDraft>;

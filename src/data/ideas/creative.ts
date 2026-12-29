@@ -38,8 +38,8 @@ export const CREATIVE: Idea[] = [
   {
     title: "Campaign visuals",
     outcomes: ["Images for each campaign", "In your colours", "Sized for every placement"],
-    blocked: "an image tool for agents",
-    platforms: [],
+    ready: true,
+    platforms: ["creativeklux"],
     description: "When a campaign is written, generate the images to go with it in my colours and sizes.",
   },
   {

@@ -3,6 +3,7 @@ import { assertEnvelope } from "@/lib/api/errors";
 import { toText } from "@/lib/api/pick";
 import { pagedOf, paramsOf } from "@/lib/campaigns/paged";
 import { toEnrollResult, toEnrollment, toSequence } from "@/lib/campaigns/sequence";
+import type { SenderIds } from "@/types/campaigns";
 import type { EnrollInput, EnrollResult, EnrollmentPage, Sequence, SequenceInput } from "@/types/sequence";
 
 /**
@@ -41,9 +42,9 @@ export async function deleteSequence(id: string): Promise<void> {
   assertEnvelope(data, "Could not delete the sequence");
 }
 
-/** Slow (an AI call) and paid; answers with a saved draft sequence. */
-export async function draftSequence(goal: string, steps?: number): Promise<Sequence> {
-  const { data } = await api.post("/sequences/draft", { goal, ...(steps && { steps }) });
+/** Slow (an AI call) and paid; answers with a saved draft sequence, sending from `sender` when given. */
+export async function draftSequence(goal: string, steps?: number, sender: SenderIds | Record<string, never> = {}): Promise<Sequence> {
+  const { data } = await api.post("/sequences/draft", { goal, ...(steps && { steps }), ...sender });
   assertEnvelope(data, "Could not write the sequence");
   return sequenceOf(data);
 }

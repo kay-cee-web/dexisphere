@@ -63,8 +63,8 @@ export const MEDIA: Idea[] = [
   {
     title: "Thumbnails and covers",
     outcomes: ["Thumbnail made", "Cover art made", "In your colours and sizes"],
-    blocked: "an image tool for agents",
-    platforms: [],
+    ready: true,
+    platforms: ["creativeklux"],
     description: "When a video or episode is ready, make the thumbnail and cover art in my colours and sizes.",
   },
   {

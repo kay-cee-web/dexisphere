@@ -6,7 +6,8 @@ import { Button } from "@/components/ui/Button";
 import { ConfirmModal } from "@/components/ui/ConfirmModal";
 import { Input } from "@/components/ui/Input";
 import type { MailingDraft } from "@/hooks/useMailingDraft";
-import { localToIso } from "@/lib/campaigns/newsletter";
+import { isoToLocal, localToIso } from "@/lib/campaigns/newsletter";
+import { formatDateTime } from "@/lib/format";
 import type { SenderValue } from "@/types/campaigns";
 
 type MailingSendControlsProps = {
@@ -17,10 +18,11 @@ type MailingSendControlsProps = {
   onSent: () => void;
 };
 
-/** Test it, save it, then send now (after a confirm) or at a set time. */
+/** Test it, save it, then send now (after a confirm) or at a set time. A scheduled one opens on its time and can be moved. */
 export function MailingSendControls({ draft, sender, audience, onSent }: MailingSendControlsProps) {
   const [testTo, setTestTo] = useState("");
-  const [at, setAt] = useState("");
+  const [at, setAt] = useState(() => isoToLocal(draft.scheduledAt));
+  const scheduled = Boolean(draft.scheduledAt);
   const [confirming, setConfirming] = useState(false);
   const busy = Boolean(draft.busy);
   const when = localToIso(at);
@@ -28,6 +30,11 @@ export function MailingSendControls({ draft, sender, audience, onSent }: Mailing
 
   return (
     <div className="grid gap-3 border-t border-line pt-4">
+      {scheduled && (
+        <p className="text-sm text-muted">
+          Scheduled for <span className="font-medium text-ink">{formatDateTime(draft.scheduledAt)}</span>. Save keeps that time; pick another and Reschedule to move it.
+        </p>
+      )}
       <div className="flex flex-wrap items-center gap-2">
         <label htmlFor="mailing-test-to" className="sr-only">Send a test to</label>
         <Input id="mailing-test-to" type="email" value={testTo} onChange={(e) => setTestTo(e.target.value)}
@@ -42,10 +49,10 @@ export function MailingSendControls({ draft, sender, audience, onSent }: Mailing
         <Input id="mailing-at" type="datetime-local" value={at} onChange={(e) => setAt(e.target.value)} className="h-9 w-56" />
         <Button variant="secondary" disabled={busy || !future} title={at && !future ? "Pick a time in the future" : undefined}
           icon={<CalendarClock className="size-4" />} onClick={() => void draft.send(sender, when).then((ok) => ok && onSent())}>
-          Schedule
+          {scheduled ? "Reschedule" : "Schedule"}
         </Button>
         <span className="flex-1" />
-        <Button variant="ghost" loading={draft.busy === "save"} disabled={busy} onClick={() => void draft.save(sender)}>Save draft</Button>
+        <Button variant="ghost" loading={draft.busy === "save"} disabled={busy} onClick={() => void draft.save(sender)}>{scheduled ? "Save changes" : "Save draft"}</Button>
         <Button loading={draft.busy === "send"} disabled={busy} iconRight={<Send className="size-4" />} onClick={() => setConfirming(true)}>
           Send now
         </Button>

@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { Sparkles } from "lucide-react";
 import { toast } from "sonner";
+import { SenderPicker } from "@/components/campaigns/SenderPicker";
 import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
@@ -11,30 +12,40 @@ import { Modal } from "@/components/ui/Modal";
 import { Select } from "@/components/ui/Select";
 import { Textarea } from "@/components/ui/Textarea";
 import { sequenceHref } from "@/data/campaigns";
+import { useAsync } from "@/hooks/useAsync";
 import { extractApiError } from "@/lib/api/errors";
+import { defaultSender, senderIds } from "@/lib/campaigns/sender";
+import { fetchCampaignSenders } from "@/services/campaignSenders";
 import { draftSequence } from "@/services/sequences";
+import type { SenderValue } from "@/types/campaigns";
 
 const STEP_COUNTS = ["", "2", "3", "4", "5"];
 
 /**
- * "Write it for me": a goal in, a saved draft sequence out, opened in the
- * builder. One AI call of up to a minute — the button stays disabled and a
- * failure is never retried on its own.
+ * "Write it for me": a goal and a sender in, a saved draft sequence out, opened
+ * in the builder. One AI call of up to a minute — the button stays disabled and
+ * a failure is never retried on its own. The sender is sent with the goal, so
+ * the draft never falls back to whichever address the server picks.
  */
 export function WriteSequenceModal({ onClose }: { onClose: () => void }) {
   const router = useRouter();
   const [goal, setGoal] = useState("");
   const [steps, setSteps] = useState("");
+  const senders = useAsync(fetchCampaignSenders, [], "Could not load your senders");
+  const [picked, setPicked] = useState<SenderValue | null>(null);
+  const sender = picked ?? defaultSender(senders.data ?? []);
+  const noSender = Boolean(senders.data && !senders.data.length);
   const [working, setWorking] = useState(false);
   const [problem, setProblem] = useState("");
 
   async function onSubmit(event: FormEvent) {
     event.preventDefault();
     if (!goal.trim()) return setProblem("Say what the sequence is for.");
+    if (noSender) return setProblem("Connect a mailbox or a sending account first.");
     setWorking(true);
     setProblem("");
     try {
-      const sequence = await draftSequence(goal.trim(), steps ? Number(steps) : undefined);
+      const sequence = await draftSequence(goal.trim(), steps ? Number(steps) : undefined, senderIds(sender));
       console.log("✅ Sequence drafted", { id: sequence.id, steps: sequence.steps.length });
       toast.success("Written. Check it, then switch it on.");
       router.push(sequenceHref(sequence.id));
@@ -59,9 +70,10 @@ export function WriteSequenceModal({ onClose }: { onClose: () => void }) {
             {STEP_COUNTS.map((count) => <option key={count} value={count}>{count ? `${count} emails` : "Let it decide"}</option>)}
           </Select>
         </Field>
+        <SenderPicker id="sequence-draft-sender" value={sender} senders={senders.data ?? null} onChange={setPicked} />
         <div className="flex justify-end gap-2 pt-1">
           <Button variant="ghost" onClick={onClose} disabled={working}>Cancel</Button>
-          <Button type="submit" loading={working} icon={<Sparkles className="size-4" />}>{working ? "Writing… up to a minute" : "Write it"}</Button>
+          <Button type="submit" loading={working} disabled={noSender || senders.status === "loading"} icon={<Sparkles className="size-4" />}>{working ? "Writing… up to a minute" : "Write it"}</Button>
         </div>
       </form>
     </Modal>

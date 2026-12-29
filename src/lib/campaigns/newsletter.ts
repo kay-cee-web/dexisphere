@@ -56,8 +56,10 @@ export function embedSnippet(subscribeUrl: string): string {
   ].join("\n");
 }
 
-/** Draft until sent: only a draft can be edited or deleted; scheduled and sending ones can be cancelled. */
+/** Only a draft can be deleted; a scheduled one can still be edited until it starts sending; scheduled and sending ones can be cancelled. */
 export const isDraft = (mailing: Pick<Mailing, "status">) => mailing.status === "draft";
+export const isScheduled = (mailing: Pick<Mailing, "status">) => mailing.status === "scheduled";
+export const isEditable = (mailing: Pick<Mailing, "status">) => isDraft(mailing) || isScheduled(mailing);
 export const isCancellable = (mailing: Pick<Mailing, "status">) => mailing.status === "scheduled" || mailing.status === "sending";
 
 /** A `datetime-local` value ("2026-12-09T09:30") as UTC ISO, or "" when empty or invalid. */
@@ -65,4 +67,12 @@ export function localToIso(value: string): string {
   if (!value) return "";
   const time = new Date(value).getTime();
   return Number.isNaN(time) ? "" : new Date(time).toISOString();
+}
+
+/** A UTC ISO time as a `datetime-local` value in the viewer's zone ("2026-12-09T09:30"), or "". */
+export function isoToLocal(iso: string): string {
+  const time = iso ? new Date(iso).getTime() : NaN;
+  if (Number.isNaN(time)) return "";
+  const local = new Date(time - new Date(time).getTimezoneOffset() * 60_000);
+  return local.toISOString().slice(0, 16);
 }

@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/Button";
 import { IconButton } from "@/components/ui/IconButton";
 import { Pill } from "@/components/ui/Pill";
 import { mailingStatus } from "@/data/campaigns";
-import { isCancellable, isDraft } from "@/lib/campaigns/newsletter";
+import { isCancellable, isDraft, isEditable } from "@/lib/campaigns/newsletter";
 import { formatDateTime } from "@/lib/format";
 import type { Mailing } from "@/types/newsletter";
 
@@ -17,7 +17,7 @@ type MailingRowProps = {
   onCancel: () => void;
 };
 
-/** One send: what, to how many, how it went. Drafts edit and delete; scheduled or sending ones cancel. */
+/** One send: what, to how many, how it went. Drafts edit and delete; scheduled ones edit and cancel; sending ones cancel. */
 export function MailingRow({ mailing, label, busy, onEdit, onDelete, onCancel }: MailingRowProps) {
   const status = mailingStatus(mailing.status);
   const when = formatDateTime(mailing.sentAt || mailing.scheduledAt || mailing.createdAt);
@@ -39,12 +39,8 @@ export function MailingRow({ mailing, label, busy, onEdit, onDelete, onCancel }:
       <Pill tone={status.tone} dot>{status.label}</Pill>
       <span className="w-32 font-mono text-xs text-faint">{when}</span>
       <span className="flex items-center gap-1">
-        {isDraft(mailing) && (
-          <>
-            <IconButton label="Edit" size="sm" onClick={onEdit}><Pencil /></IconButton>
-            <IconButton label="Delete" size="sm" disabled={busy} onClick={onDelete}><Trash2 /></IconButton>
-          </>
-        )}
+        {isEditable(mailing) && <IconButton label="Edit" size="sm" onClick={onEdit}><Pencil /></IconButton>}
+        {isDraft(mailing) && <IconButton label="Delete" size="sm" disabled={busy} onClick={onDelete}><Trash2 /></IconButton>}
         {isCancellable(mailing) && (
           <Button variant="ghost" size="sm" loading={busy} icon={<Ban className="size-3.5" />} onClick={onCancel}>Cancel</Button>
         )}
