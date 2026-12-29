@@ -7,7 +7,7 @@ import type { Agent } from "@/types/agent";
 import type { BriefingPulse } from "@/types/briefing";
 
 /** Briefing's counts after the agents tile; the grid holds four. */
-const PULSE_TILES = 3;
+const COUNT_TILES = 3;
 
 const capitalise = (text: string) => text.replace(/^\w/, (c) => c.toUpperCase());
 
@@ -22,27 +22,31 @@ function agentsTile(agents: Agent[]): Stat {
 }
 
 type TeamTodayProps = {
-  /** Briefing's counts with the API's own labels; null while it loads. */
-  pulse: BriefingPulse[] | null;
+  /** Briefing's work done today (or, on an older backend, its pulse), with the API's own labels; null while it loads. */
+  counts: BriefingPulse[] | null;
   /** The briefing couldn't be read: show the agents tile alone rather than skeletons forever. */
-  pulseFailed: boolean;
+  countsFailed: boolean;
 };
 
 /**
  * "Your team today": real numbers only — the agents with a routine on (from the
- * agents list) and Briefing's own counts (meetings today, new customers, open
- * deals…). No route reports work handled, value or hours saved, so nothing
- * here claims them.
+ * agents list) and Briefing's `work` counts since midnight in the owner's zone
+ * (routines run, messages sent, emails sorted). Time saved appears only as the
+ * backend's own note, when finished flow runs recorded it; nothing is estimated here.
  */
-export function TeamToday({ pulse, pulseFailed }: TeamTodayProps) {
+export function TeamToday({ counts: read, countsFailed }: TeamTodayProps) {
   const { agents, status } = useAgents();
   const part = useDayPart();
-  const counts = pulse ?? (pulseFailed ? [] : null);
+  const counts = read ?? (countsFailed ? [] : null);
   const ready = status === "ready" && counts !== null;
   const stats: Stat[] | null = ready
     ? [
         agentsTile(agents),
-        ...counts.slice(0, PULSE_TILES).map((count) => ({ label: capitalise(count.label), value: count.value.toLocaleString() })),
+        ...counts.slice(0, COUNT_TILES).map((count) => ({
+          label: capitalise(count.label),
+          value: count.value.toLocaleString(),
+          ...(count.note && { note: count.note }),
+        })),
       ]
     : null;
 

@@ -66,7 +66,8 @@ export type BriefingNeed = {
 };
 
 /** A count on the strip across the top: `{label: "new customers", value: 43}`; the label is the API's. */
-export type BriefingPulse = { label: string; value: number };
+/** A count with the API's own label; `note` is its context line ("Email, SMS and WhatsApp"). */
+export type BriefingPulse = { label: string; value: number; note: string };
 
 /** A line in the schedule. `time` is already formatted ("11:00") or "" for an all-day item. */
 export type BriefingToday = { time: string; what: string; sub: string };
@@ -85,6 +86,8 @@ export type Briefing = {
   /** The backend's own line, already personalised: "Good morning, Evan". */
   greeting: string;
   pulse: BriefingPulse[];
+  /** What the team did since midnight (2026-12-29): routines run, messages sent, emails sorted. Missing on an older backend. */
+  work: BriefingPulse[];
   /** At most six. Anything past that is counted in `needsMore`, not listed. */
   needs: BriefingNeed[];
   /** How many ranked below the cap. Shown as a count, never expanded here. */

@@ -63,6 +63,7 @@ function toNeed(row: Row, index: number): BriefingNeed {
 const toPulse = (row: Row): BriefingPulse => ({
   label: toText(pickField(row, ["label", "name"])),
   value: toNumber(pickField(row, ["value", "count", "total"])),
+  note: toText(pickField(row, ["note", "sub"])),
 });
 
 const toToday = (row: Row): BriefingToday => ({
@@ -92,6 +93,7 @@ export function toBriefing(data: unknown): Briefing {
   return {
     greeting: toText(pickField(envelope, ["greeting", "hello"])),
     pulse: rows(pickField(body, ["pulse", "counts"])).map(toPulse).filter((stat) => stat.label),
+    work: rows(pickField(body, ["work", "work_today"])).map(toPulse).filter((stat) => stat.label),
     needs: needs.filter((need) => need.title),
     needsMore: toNumber(pickField(body, ["needs_more", "needsMore", "more"])),
     today,
