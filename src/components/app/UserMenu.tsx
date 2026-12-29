@@ -9,6 +9,7 @@ import { ROLE_LABEL, WORKSPACE_SETTINGS_HREF } from "@/data/workspaces";
 import { useAuth } from "@/hooks/useAuth";
 import { useWorkspaces } from "@/hooks/useWorkspaces";
 import { firstName } from "@/lib/format";
+import { PLAN_HREF } from "@/lib/plans/plan";
 import { switchWorkspace } from "@/lib/workspaces/current";
 import type { Workspace } from "@/types/workspace";
 
@@ -18,7 +19,7 @@ const caption = (w: Workspace) =>
 /** The workspace switcher at the top of the sidebar: every workspace, a new one, settings and Sign out. */
 export function UserMenu({ placement = "bottom", onNavigate }: { placement?: "bottom" | "top"; onNavigate?: () => void }) {
   const { user, signOut } = useAuth();
-  const { list, current } = useWorkspaces();
+  const { list, current, canAddWorkspace, canCreate } = useWorkspaces();
   const [creating, setCreating] = useState(false);
   if (!user) return null;
 
@@ -30,9 +31,18 @@ export function UserMenu({ placement = "bottom", onNavigate }: { placement?: "bo
       description: caption(w),
       icon: <WorkspaceMark name={w.name} personal={w.isPersonal} className="size-6 rounded-md text-[11px]" />,
       checked: w.id === current?.id,
-      onSelect: () => (w.id === current?.id ? undefined : switchWorkspace(w.id)),
+      onSelect: () => (w.id === current?.id ? undefined : void switchWorkspace(w.id)),
     })),
-    { key: "new", label: "New workspace", icon: <Plus />, divider: list.length > 0, onSelect: () => setCreating(true) },
+    {
+      key: "new",
+      label: "New workspace",
+      icon: <Plus />,
+      divider: list.length > 0,
+      // Ebunode's rule: the plan sets how many workspaces an owner can have.
+      description: canAddWorkspace ? undefined : `Your plan includes ${canCreate.limit} · upgrade for more`,
+      href: canAddWorkspace ? undefined : PLAN_HREF,
+      onSelect: canAddWorkspace ? () => setCreating(true) : onNavigate,
+    },
     { key: "settings", label: "Workspace settings", icon: <Settings2 />, href: WORKSPACE_SETTINGS_HREF, onSelect: onNavigate },
     { key: "out", label: "Sign out", icon: <LogOut />, divider: true, onSelect: () => void signOut() },
   ];

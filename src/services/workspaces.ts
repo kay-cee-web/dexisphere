@@ -1,96 +1,78 @@
 import { api } from "@/lib/api/client";
 import { assertEnvelope } from "@/lib/api/errors";
-import {
-  normalizeInvite, normalizeMember, normalizePreview, normalizeSeats, normalizeWorkspace, toRole,
-} from "@/lib/workspaces/normalize";
-import type { InvitePreview, InviteRole, Workspace, WorkspaceInvite, WorkspaceMembers } from "@/types/workspace";
+import { normalizeDeletionPreview, normalizeUsage, normalizeWorkspace } from "@/lib/workspaces/normalize";
+import type { DeletionPreview, LimitKey, Workspace, WorkspaceAllowance, WorkspaceUsage } from "@/types/workspace";
 
 /**
- * Workspaces, members and invite links (backend 2026-12-29). These routes are
- * about the person, so the API never runs them inside a workspace: each one
- * names the workspace it means.
+ * Workspaces and their limits (backend 2026-12-29, Ebunode's routes). These
+ * are about the person, so the API never runs them inside a workspace: each
+ * names the one it means. Members and invites are in `workspaceMembers.ts`.
  */
 const BASE = "/workspaces";
 
 const list = (value: unknown) => (Array.isArray(value) ? value : []);
+const said = (data: { message?: unknown } | undefined, fallback: string) => String(data?.message ?? fallback);
 
-/** Every workspace the person can open, their own first. */
-export async function fetchWorkspaces(): Promise<Workspace[]> {
+export type WorkspaceList = { list: Workspace[]; canCreate: WorkspaceAllowance };
+
+/** Every workspace the person can open, their own first, and how many more the plan allows. */
+export async function fetchWorkspaces(): Promise<WorkspaceList> {
   const { data } = await api.get(BASE);
   assertEnvelope(data, "Could not load your workspaces");
-  return list(data?.workspaces).map(normalizeWorkspace);
+  const allowance = data?.can_create ?? {};
+  return {
+    list: list(data?.workspaces).map(normalizeWorkspace),
+    canCreate: { used: Number(allowance.used ?? 1), limit: allowance.limit == null ? null : Number(allowance.limit) },
+  };
 }
 
-export async function createWorkspace(name: string): Promise<{ workspace: Workspace; message: string }> {
-  const { data } = await api.post(BASE, { name });
+/** Creates it and makes it the active workspace. */
+export async function createWorkspace(name: string, description: string): Promise<{ workspace: Workspace; message: string }> {
+  const { data } = await api.post(BASE, { name, description: description || null });
   assertEnvelope(data, "Could not create the workspace");
-  return { workspace: normalizeWorkspace(data?.workspace), message: String(data?.message ?? "Workspace created.") };
+  return { workspace: normalizeWorkspace(data?.workspace), message: said(data, "Workspace created.") };
 }
 
-export async function renameWorkspace(id: string, name: string): Promise<Workspace> {
-  const { data } = await api.put(`${BASE}/${id}`, { name });
-  assertEnvelope(data, "Could not rename the workspace");
-  return normalizeWorkspace(data?.workspace);
+/** One workspace and every one of its limits. */
+export async function fetchWorkspace(id: string): Promise<{ workspace: Workspace; usage: WorkspaceUsage }> {
+  const { data } = await api.get(`${BASE}/${id}`);
+  assertEnvelope(data, "Could not load the workspace");
+  return { workspace: normalizeWorkspace(data?.data), usage: normalizeUsage(data?.usage) };
+}
+
+export async function updateWorkspace(id: string, input: { name: string; description: string }): Promise<string> {
+  const { data } = await api.put(`${BASE}/${id}`, { name: input.name, description: input.description || null });
+  assertEnvelope(data, "Could not save the workspace");
+  return said(data, "Workspace updated.");
+}
+
+/** Makes it the active workspace for this person, on the server. */
+export async function switchWorkspace(id: string): Promise<void> {
+  const { data } = await api.post(`${BASE}/${id}/switch`);
+  assertEnvelope(data, "Could not switch workspace");
+}
+
+export async function fetchDeletionPreview(id: string): Promise<DeletionPreview> {
+  const { data } = await api.get(`${BASE}/${id}/deletion-preview`);
+  assertEnvelope(data, "Could not check what deleting would move");
+  return normalizeDeletionPreview(data);
 }
 
 export async function deleteWorkspace(id: string): Promise<string> {
   const { data } = await api.delete(`${BASE}/${id}`);
   assertEnvelope(data, "Could not delete the workspace");
-  return String(data?.message ?? "Workspace deleted.");
+  return said(data, "Workspace deleted.");
 }
 
 export async function leaveWorkspace(id: string): Promise<string> {
-  const { data } = await api.post(`${BASE}/${id}/leave`);
+  const { data } = await api.delete(`${BASE}/${id}/leave`);
   assertEnvelope(data, "Could not leave the workspace");
-  return String(data?.message ?? "You left the workspace.");
+  return said(data, "You left the workspace.");
 }
 
-export async function fetchMembers(id: string): Promise<WorkspaceMembers> {
-  const { data } = await api.get(`${BASE}/${id}/members`);
-  assertEnvelope(data, "Could not load the members");
-  return {
-    role: toRole(data?.role),
-    members: list(data?.members).map(normalizeMember),
-    invites: list(data?.invites).map(normalizeInvite),
-    seats: normalizeSeats(data?.seats),
-  };
+/** Moves part of a limit in from the main workspace; a negative amount gives it back. */
+export async function moveAllocation(id: string, resource: LimitKey, amount: number): Promise<{ message: string; usage: WorkspaceUsage }> {
+  const { data } = await api.put(`${BASE}/${id}/allocations`, { resource, amount });
+  assertEnvelope(data, "Could not move this limit");
+  return { message: said(data, "Moved."), usage: normalizeUsage(data?.usage) };
 }
-
-export async function setMemberRole(id: string, memberId: string, role: InviteRole): Promise<string> {
-  const { data } = await api.put(`${BASE}/${id}/members/${memberId}`, { role });
-  assertEnvelope(data, "Could not change that role");
-  return String(data?.message ?? "Role updated.");
-}
-
-export async function removeMember(id: string, memberId: string): Promise<string> {
-  const { data } = await api.delete(`${BASE}/${id}/members/${memberId}`);
-  assertEnvelope(data, "Could not remove that member");
-  return String(data?.message ?? "Member removed.");
-}
-
-/** A new link. Its `url` comes back on this answer only. */
-export async function createInvite(id: string, role: InviteRole): Promise<WorkspaceInvite> {
-  const { data } = await api.post(`${BASE}/${id}/invites`, { role });
-  assertEnvelope(data, "Could not create the invite link");
-  return normalizeInvite(data?.invite);
-}
-
-export async function revokeInvite(id: string, inviteId: string): Promise<string> {
-  const { data } = await api.delete(`${BASE}/${id}/invites/${inviteId}`);
-  assertEnvelope(data, "Could not turn that link off");
-  return String(data?.message ?? "Invite link turned off.");
-}
-
-/** Public: what an invite link joins, read before signing in. */
-export async function fetchInvite(token: string): Promise<InvitePreview> {
-  const { data } = await api.get(`/invites/${encodeURIComponent(token)}`);
-  assertEnvelope(data, "This invite link doesn't work");
-  return normalizePreview(data);
-}
-
-export async function acceptInvite(token: string): Promise<{ workspace: Workspace; message: string }> {
-  const { data } = await api.post(`/invites/${encodeURIComponent(token)}/accept`);
-  assertEnvelope(data, "Could not join the workspace");
-  return { workspace: normalizeWorkspace(data?.workspace), message: String(data?.message ?? "You joined.") };
-}
-

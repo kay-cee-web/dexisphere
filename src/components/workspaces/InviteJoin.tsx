@@ -15,8 +15,8 @@ import { useAsync } from "@/hooks/useAsync";
 import { useAuth } from "@/hooks/useAuth";
 import { extractApiError } from "@/lib/api/errors";
 import { rememberRedirect } from "@/lib/auth/session";
-import { switchWorkspace } from "@/lib/workspaces/current";
-import { acceptInvite, fetchInvite } from "@/services/workspaces";
+import { reloadInto } from "@/lib/workspaces/current";
+import { acceptInvite, fetchInvite } from "@/services/workspaceMembers";
 
 /**
  * `/invite/{token}`: what the link joins, then Join with the account you're
@@ -40,9 +40,10 @@ export function InviteJoin({ token }: { token: string }) {
     setJoining(true);
     setError("");
     try {
-      const { workspace, message } = await acceptInvite(token);
+      const { message } = await acceptInvite(token);
       toast.success(message);
-      switchWorkspace(workspace.id);
+      // Joining makes it the active workspace on the server.
+      reloadInto("/");
     } catch (err) {
       setError(extractApiError(err, "Could not join the workspace"));
       setJoining(false);
@@ -72,8 +73,9 @@ export function InviteJoin({ token }: { token: string }) {
     );
   }
 
-  const { workspace, invitedBy, role } = preview.data;
+  const { workspace, invitedBy, role, email } = preview.data;
   const verified = Boolean(user?.email_verified_at);
+  const wrongAccount = Boolean(email && user?.email && email.toLowerCase() !== user.email.toLowerCase());
 
   return (
     <Card floating className="grid w-full max-w-md gap-6 px-6 py-8 sm:px-8">
@@ -91,7 +93,17 @@ export function InviteJoin({ token }: { token: string }) {
 
       {error && <Alert>{error}</Alert>}
 
-      {status === "authenticated" && verified ? (
+      {email && (
+        <p className="rounded-xl bg-raised/60 px-3 py-2.5 text-center text-xs text-muted">
+          Sent to <span className="font-medium text-ink">{email}</span>. It opens only for that address.
+        </p>
+      )}
+
+      {status === "authenticated" && wrongAccount ? (
+        <p className="text-center text-sm text-muted">
+          You&apos;re signed in as {user?.email}. Sign out and sign in as {email} to join.
+        </p>
+      ) : status === "authenticated" && verified ? (
         <div className="grid gap-2">
           <Button variant="cta" block loading={joining} onClick={() => void join()}>
             Join {workspace.name}

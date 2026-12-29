@@ -9,6 +9,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useWorkspaces } from "@/hooks/useWorkspaces";
 import { firstName } from "@/lib/format";
 import { MailboxesPanel } from "./MailboxesPanel";
+import { AllocationPanel } from "./AllocationPanel";
 import { MembersPanel } from "./MembersPanel";
 import { PersonalPanel } from "./PersonalPanel";
 import { SECTION_IDS, SettingsRail, type SectionId } from "./SettingsRail";
@@ -35,6 +36,7 @@ export function AccountSettings() {
       <div className="min-w-0">
         {section === "workspace" && <WorkspacePanel user={user} onSignOut={() => void signOut()} />}
         {section === "members" && <MembersPanel user={user} />}
+        {section === "allocation" && <AllocationPanel />}
         {section === "plan" && <PlanPanel />}
         {section === "keys" && <KeysPanel />}
         {section === "developers" && <DevelopersPanel />}

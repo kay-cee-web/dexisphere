@@ -2,6 +2,7 @@ import { Code, PenLine, Pencil, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { IconButton } from "@/components/ui/IconButton";
 import { Switch } from "@/components/ui/Switch";
+import { PrivacyButton } from "@/components/workspaces/PrivacyButton";
 import type { Newsletter } from "@/types/newsletter";
 
 type NewsletterCardProps = {
@@ -33,6 +34,7 @@ export function NewsletterCard({ newsletter, active, busy, onToggle, onWrite, on
         <Button size="sm" icon={<PenLine className="size-3.5" />} onClick={onWrite}>New issue</Button>
         <Button size="sm" variant="ghost" icon={<Code className="size-3.5" />} onClick={onSignup}>Signup</Button>
         <span className="flex-1" />
+        <PrivacyButton compact type="newsletter" id={newsletter.id} noun="newsletter" />
         <IconButton label={`Edit ${newsletter.name}`} size="sm" onClick={onEdit}><Pencil /></IconButton>
         <IconButton label={`Remove ${newsletter.name}`} size="sm" onClick={onRemove}><Trash2 /></IconButton>
       </div>

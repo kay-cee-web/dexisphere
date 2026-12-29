@@ -6,23 +6,35 @@ import { toast } from "sonner";
 import { SettingRow } from "@/components/settings/SettingsSection";
 import { Button } from "@/components/ui/Button";
 import { ConfirmModal } from "@/components/ui/ConfirmModal";
+import { useAsync } from "@/hooks/useAsync";
 import { extractApiError } from "@/lib/api/errors";
-import { leaveTo } from "@/lib/workspaces/current";
-import { deleteWorkspace, leaveWorkspace } from "@/services/workspaces";
+import { reloadInto } from "@/lib/workspaces/current";
+import { deleteWorkspace, fetchDeletionPreview, leaveWorkspace } from "@/services/workspaces";
 import type { Workspace } from "@/types/workspace";
 
-/** Leave (anyone but the owner) or delete (the owner, never their own workspace). */
-export function WorkspaceDangerRows({ workspace }: { workspace: Workspace }) {
+/**
+ * Leave (anyone but the owner) or delete (the owner, never the main one).
+ * Deleting moves everything in it to the main workspace and gives its limits
+ * back there, so the dialog reads the preview first and says how much moves.
+ */
+export function WorkspaceDangerRows({ workspace, mainName }: { workspace: Workspace; mainName: string }) {
   const [asking, setAsking] = useState<"leave" | "delete" | null>(null);
   const canDelete = workspace.role === "owner" && !workspace.isPersonal;
   const canLeave = workspace.role !== "owner";
+  const preview = useAsync(
+    () => (asking === "delete" ? fetchDeletionPreview(workspace.id) : Promise.resolve(null)),
+    [asking, workspace.id],
+    "Could not check what deleting would move",
+  );
   if (!canDelete && !canLeave) return null;
+
+  const moved = preview.data?.totalItems ?? 0;
+  const destination = preview.data?.destination ?? mainName;
 
   async function run() {
     try {
-      const message = asking === "delete" ? await deleteWorkspace(workspace.id) : await leaveWorkspace(workspace.id);
-      toast.success(message);
-      leaveTo(null);
+      toast.success(asking === "delete" ? await deleteWorkspace(workspace.id) : await leaveWorkspace(workspace.id));
+      reloadInto("/");
       return true;
     } catch (err) {
       toast.error(extractApiError(err, asking === "delete" ? "Could not delete the workspace" : "Could not leave the workspace"));
@@ -40,7 +52,7 @@ export function WorkspaceDangerRows({ workspace }: { workspace: Workspace }) {
         </SettingRow>
       )}
       {canDelete && (
-        <SettingRow label="Delete workspace" description="Everyone loses access and everything it runs on its own stops.">
+        <SettingRow label="Delete workspace" description={`Everything in it moves to ${mainName}, and its limits go back there.`}>
           <Button variant="danger" size="sm" iconRight={<Trash2 className="size-3.5" />} onClick={() => setAsking("delete")}>
             Delete
           </Button>
@@ -51,7 +63,9 @@ export function WorkspaceDangerRows({ workspace }: { workspace: Workspace }) {
           title={asking === "delete" ? `Delete ${workspace.name}?` : `Leave ${workspace.name}?`}
           description={
             asking === "delete"
-              ? "Its members lose access, its invite links stop working and its routines and flows are switched off. You'll be taken to your own workspace."
+              ? preview.status === "loading"
+                ? "Checking what it holds…"
+                : `${moved > 0 ? `${moved.toLocaleString("en-US")} ${moved === 1 ? "item moves" : "items move"} to ${destination}. ` : ""}Its limits and unused tokens go back there too. Members lose access and its invite links stop working.`
               : "You'll be taken back to your own workspace. Nothing you made here is deleted."
           }
           confirmLabel={asking === "delete" ? "Delete workspace" : "Leave workspace"}

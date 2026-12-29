@@ -4,15 +4,22 @@ import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
+import { Field } from "@/components/ui/Field";
 import { Modal } from "@/components/ui/Modal";
+import { Textarea } from "@/components/ui/Textarea";
 import { TextField } from "@/components/ui/TextField";
 import { extractApiError, fieldErrors } from "@/lib/api/errors";
-import { switchWorkspace } from "@/lib/workspaces/current";
+import { reloadInto } from "@/lib/workspaces/current";
 import { createWorkspace } from "@/services/workspaces";
 
-/** Names a new, empty workspace and opens it. */
+/**
+ * Names a new, empty workspace and opens it. Every limit starts at 0 there
+ * (anything unlimited on the plan stays unlimited); the owner moves some in
+ * from the main workspace on Settings › Allocation.
+ */
 export function CreateWorkspaceModal({ open, onClose }: { open: boolean; onClose: () => void }) {
   const [name, setName] = useState("");
+  const [description, setDescription] = useState("");
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
 
@@ -23,12 +30,13 @@ export function CreateWorkspaceModal({ open, onClose }: { open: boolean; onClose
     setSaving(true);
     setError("");
     try {
-      const { workspace, message } = await createWorkspace(value);
+      const { message } = await createWorkspace(value, description.trim());
       toast.success(message);
-      switchWorkspace(workspace.id);
+      // The server already made it the active workspace.
+      reloadInto("/settings?section=allocation");
     } catch (err) {
-      const text = fieldErrors(err).name ?? extractApiError(err, "Could not create the workspace");
-      setError(text);
+      const fields = fieldErrors(err);
+      setError(fields.name ?? fields.description ?? extractApiError(err, "Could not create the workspace"));
       setSaving(false);
     }
   }
@@ -39,10 +47,10 @@ export function CreateWorkspaceModal({ open, onClose }: { open: boolean; onClose
       onClose={onClose}
       size="sm"
       title="New workspace"
-      description="A separate place with its own agents, customers, connections and members. Its work uses your tokens and plan."
+      description="A separate place with its own agents, customers, connections and members, for a team, a client or a brand."
     >
       <form onSubmit={submit} className="grid gap-4" noValidate>
-        {error && <Alert tone="bad">{error}</Alert>}
+        {error && <Alert>{error}</Alert>}
         <TextField
           id="workspace-name"
           label="Name"
@@ -55,6 +63,19 @@ export function CreateWorkspaceModal({ open, onClose }: { open: boolean; onClose
             setError("");
           }}
         />
+        <Field id="workspace-description" label="Description" hint="Optional. What it's for.">
+          <Textarea
+            id="workspace-description"
+            rows={2}
+            maxLength={500}
+            placeholder="e.g. Customer sourcing and outreach for Acme"
+            value={description}
+            onChange={(event) => setDescription(event.target.value)}
+          />
+        </Field>
+        <p className="text-xs text-muted">
+          It starts with no tokens, emails or seats of its own. You&apos;ll move some in from your main workspace next.
+        </p>
         <div className="flex justify-end gap-2">
           <Button type="button" variant="ghost" onClick={onClose}>
             Cancel

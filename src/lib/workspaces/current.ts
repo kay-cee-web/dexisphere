@@ -1,20 +1,22 @@
-import { fetchWorkspaces } from "@/services/workspaces";
+import { toast } from "sonner";
 import { onAuthEvent } from "@/lib/auth/events";
-import { getWorkspaceId, setWorkspaceId } from "./id";
-import type { Workspace } from "@/types/workspace";
+import { extractApiError } from "@/lib/api/errors";
+import { fetchWorkspaces, switchWorkspace as switchOnServer } from "@/services/workspaces";
+import type { Workspace, WorkspaceAllowance } from "@/types/workspace";
 
 /**
- * Which workspace this browser is working in, and the list of them. The id is
- * sent on every API call as `X-Workspace` (see `lib/api/client.ts`); the API
- * then reads and writes that workspace's data. An external store, so the
- * switcher, the token balance and the role checks agree without a provider.
+ * The person's workspaces and which one is active. The server keeps the
+ * active one (`POST /workspaces/{id}/switch` → `users.current_workspace_id`)
+ * and runs every call inside it, so nothing is sent per request. An external
+ * store, so the switcher, the token balance and the role checks agree.
  */
 export type WorkspacesState = {
   status: "idle" | "loading" | "ready" | "error";
   list: Workspace[];
+  canCreate: WorkspaceAllowance;
 };
 
-const IDLE: WorkspacesState = { status: "idle", list: [] };
+const IDLE: WorkspacesState = { status: "idle", list: [], canCreate: { used: 1, limit: 1 } };
 let state: WorkspacesState = IDLE;
 const listeners = new Set<() => void>();
 
@@ -31,45 +33,35 @@ export function subscribeToWorkspaces(onChange: () => void) {
   return () => listeners.delete(onChange);
 }
 
-/** Reads the list. A stored id that's no longer in it goes back to the person's own. */
 export async function loadWorkspaces(force = false) {
   if (!force && (state.status === "loading" || state.status === "ready")) return;
   set({ ...state, status: "loading" });
   try {
-    const list = await fetchWorkspaces();
-    set({ status: "ready", list });
-    const stored = getWorkspaceId();
-    if (stored && list.length && !list.some((w) => w.id === stored)) leaveTo(null);
+    const { list, canCreate } = await fetchWorkspaces();
+    set({ status: "ready", list, canCreate });
   } catch {
     set({ ...state, status: "error" });
   }
 }
 
-/** The open workspace: the stored one, else the person's own. */
-export function currentOf(list: Workspace[]): Workspace | null {
-  const stored = getWorkspaceId();
-  return list.find((w) => w.id === stored) ?? list.find((w) => w.isPersonal) ?? list[0] ?? null;
-}
+/** The open workspace: the one the server has as active, else the person's own. */
+export const currentOf = (list: Workspace[]): Workspace | null =>
+  list.find((w) => w.current) ?? list.find((w) => w.isPersonal) ?? list[0] ?? null;
 
 /**
- * Opens another workspace. A full load, not a client navigation, so every store
- * and cache (agents, setup, briefing, the bell) starts again on the new data.
+ * Opens another workspace: the server switches, then a full load, so every
+ * store and cache (agents, setup, briefing, the bell) starts on the new data.
  */
-export function switchWorkspace(id: string, path = "/") {
-  setWorkspaceId(id);
-  window.location.assign(path);
+export async function switchWorkspace(id: string, path = "/") {
+  try {
+    await switchOnServer(id);
+    window.location.assign(path);
+  } catch (err) {
+    toast.error(extractApiError(err, "Could not switch workspace"));
+  }
 }
 
-/** Drops back to the person's own workspace, e.g. after being removed. */
-export function leaveTo(path: string | null) {
-  setWorkspaceId(null);
-  window.location.assign(path ?? "/");
-}
+/** After leaving or deleting: the server already fell back to the person's own. */
+export const reloadInto = (path = "/") => window.location.assign(path);
 
-/** Signing out forgets the workspace, so the next person starts in their own. */
-export function resetWorkspaces() {
-  setWorkspaceId(null);
-  set(IDLE);
-}
-
-onAuthEvent("logout", resetWorkspaces);
+onAuthEvent("logout", () => set(IDLE));

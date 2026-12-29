@@ -12,7 +12,7 @@ import { INVITE_ROLES, ROLE_LABEL, roleWithArticle } from "@/data/workspaces";
 import { useClipboard } from "@/hooks/useClipboard";
 import { extractApiError } from "@/lib/api/errors";
 import { formatDate, initialsOf } from "@/lib/format";
-import { removeMember, setMemberRole } from "@/services/workspaces";
+import { removeMember, setMemberRole } from "@/services/workspaceMembers";
 import type { InviteRole, WorkspaceMember } from "@/types/workspace";
 
 type Props = {

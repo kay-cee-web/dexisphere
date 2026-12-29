@@ -31,6 +31,8 @@ export function useWorkspaces() {
     role,
     canEdit: atLeast(role, "editor"),
     canManage: atLeast(role, "admin"),
+    /** The plan allows another workspace. */
+    canAddWorkspace: state.canCreate.limit === null || state.canCreate.used < state.canCreate.limit,
     reload: () => loadWorkspaces(true),
   };
 }

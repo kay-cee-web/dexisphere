@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { ArrowUpRight, CircleAlert } from "lucide-react";
 import { PanelHeading } from "@/components/app/SettingsPanels";
+import { SharedPlanNote } from "./SharedPlanNote";
 import { Button } from "@/components/ui/Button";
 import { PLANS } from "@/data/plans";
 import { useAsync } from "@/hooks/useAsync";
@@ -45,6 +46,7 @@ export function PlanPanel() {
         title="Plan and billing"
         description="Lifetime licences, not subscriptions: you pay once, nothing renews and nothing lapses."
       />
+      <SharedPlanNote />
 
       {status === "error" && (
         <p className="flex flex-wrap items-center gap-2 rounded-[12px] border border-line bg-raised/60 p-3 text-sm text-muted">

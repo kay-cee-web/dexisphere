@@ -6,6 +6,7 @@ import { Pause, Play, Save, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
+import { PrivacyButton } from "@/components/workspaces/PrivacyButton";
 import { ConfirmModal } from "@/components/ui/ConfirmModal";
 import { FilterChips } from "@/components/ui/FilterChips";
 import { Pill } from "@/components/ui/Pill";
@@ -54,6 +55,7 @@ export function SequenceWorkspace({ initial }: { initial: Sequence | null }) {
             </span>
           )}
         </div>
+        {sequence && <PrivacyButton type="sequence" id={sequence.id} noun="sequence" />}
         {sequence && (
           <Button variant="ghost" size="sm" iconRight={<Trash2 className="size-3.5" />} onClick={() => setRemoving(true)}>Delete</Button>
         )}

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PrivacyButton } from "@/components/workspaces/PrivacyButton";
 import { ExternalLink } from "lucide-react";
 import { Switch } from "@/components/ui/Switch";
 import { captureKind, formHref } from "@/data/campaigns";
@@ -50,6 +51,9 @@ export function FormSourceCard({ source, active, busy, onToggle }: FormSourceCar
       </div>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="font-mono text-xs text-faint">{captured}</span>
+        <span className="relative z-10 ml-auto">
+          <PrivacyButton compact type="form" id={source.id} noun="form" />
+        </span>
         {source.sheetUrl && (
           <a
             href={source.sheetUrl}
