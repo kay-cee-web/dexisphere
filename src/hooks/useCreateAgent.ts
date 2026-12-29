@@ -7,6 +7,7 @@ import { createAgent } from "@/lib/agents/actions";
 import { agentChatHref } from "@/lib/agents/chatLink";
 import { extractApiError } from "@/lib/api/errors";
 import type { ChatImage } from "@/types/agent";
+import { expandSkillCommand } from "@/lib/skills/command";
 
 type CreateOptions = {
   /** Send the task as the first message instead of leaving it in the composer. */
@@ -27,7 +28,8 @@ export function useCreateAgent() {
     const brief = task.trim();
     setCreating(true);
     try {
-      const agent = await createAgent(brief ? { instructions: brief } : {});
+      // The brief gets the skill written out; the chat draft keeps what the user typed.
+      const agent = await createAgent(brief ? { instructions: expandSkillCommand(brief) } : {});
       toast.success(`${agent.name} is ready.`);
       router.push(agentChatHref(agent.id, { task: brief, images, send: options.send }));
       return agent;

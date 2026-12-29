@@ -2,6 +2,7 @@ import { api } from "@/lib/api/client";
 import { assertEnvelope } from "@/lib/api/errors";
 import { splitAttachments, withAttachments } from "@/lib/agents/attachments";
 import { pickList, toBool, toMaybeNumber } from "@/lib/api/pick";
+import { expandSkillCommand } from "@/lib/skills/command";
 import type { ChatImage, ChatMessage, ChatReply } from "@/types/agent";
 
 type MessageRow = { id?: number | string; role?: string; content?: string; created_at?: string };
@@ -39,7 +40,8 @@ export async function sendChatMessage(
   input: { message: string; images?: ChatImage[] },
 ): Promise<ChatReply> {
   // No `conversation_id`: the backend ignores it and keeps one thread per agent.
-  const body = { message: withAttachments(input.message, input.images) };
+  // A skill's `/slug` is written out first: the backend doesn't know the catalogue.
+  const body = { message: withAttachments(expandSkillCommand(input.message), input.images) };
 
   const { data } = await api.post(`/agents/${agentId}/chat`, body);
   assertEnvelope(data, "The agent could not answer");
