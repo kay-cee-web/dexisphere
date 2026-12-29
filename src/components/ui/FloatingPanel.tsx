@@ -1,10 +1,10 @@
 "use client";
 
-import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useId, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { cn } from "@/lib/cn";
 
-type TriggerProps = { onClick: () => void; "aria-expanded": boolean; "aria-controls": string };
+type TriggerProps = { onClick: (event: MouseEvent<HTMLElement>) => void; "aria-expanded": boolean; "aria-controls": string };
 
 type FloatingPanelProps = {
   /** Renders the trigger; spread `props` onto a button. */
@@ -38,10 +38,10 @@ export function FloatingPanel({ trigger, label, children, width = 352, className
   const id = useId();
   const close = useCallback(() => setBox(null), []);
 
-  const toggle = () => {
+  // Placed from the button that was pressed, so nothing reads a ref while rendering.
+  const toggle = (event: MouseEvent<HTMLElement>) => {
     if (box) return close();
-    const rect = rootRef.current?.getBoundingClientRect();
-    if (!rect) return;
+    const rect = event.currentTarget.getBoundingClientRect();
     const fit = Math.min(width, window.innerWidth - GAP * 2);
     const top = rect.bottom + GAP;
     setBox({

@@ -26,7 +26,9 @@ export function MailingSendControls({ draft, sender, audience, onSent }: Mailing
   const [confirming, setConfirming] = useState(false);
   const busy = Boolean(draft.busy);
   const when = localToIso(at);
-  const future = Boolean(when) && new Date(when).getTime() > Date.now();
+  // The moment the editor opened; the server checks again against its own clock.
+  const [openedAt] = useState(Date.now);
+  const future = Boolean(when) && new Date(when).getTime() > openedAt;
 
   return (
     <div className="grid gap-3 border-t border-line pt-4">

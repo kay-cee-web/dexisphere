@@ -35,8 +35,9 @@ export function MembersPanel({ user }: { user: User | null }) {
     if (!address) return setError("Type the email address to add.");
     setSaving(true);
     try {
-      await inviteMember(address);
-      toast.success(`${address} was added to this workspace.`);
+      const { message, invited } = await inviteMember(address);
+      if (invited) toast.success(message);
+      else toast.warning(message);
       setEmail("");
       team.reload();
     } catch (err) {
@@ -80,8 +81,7 @@ export function MembersPanel({ user }: { user: User | null }) {
 
       <p className="flex items-start gap-2 rounded-xl bg-raised/60 px-3 py-2.5 text-xs text-muted">
         <Info className="mt-px size-3.5 shrink-0" />
-        Adding someone creates their record — Dexisphere doesn&apos;t send an invite email yet, so pass the word on
-        yourself. Roles aren&apos;t stored yet either: everyone you add joins as a member.
+        Each person you add gets an email with their sign-in details. Everyone you add joins as a member.
       </p>
 
       {team.status === "error" ? (

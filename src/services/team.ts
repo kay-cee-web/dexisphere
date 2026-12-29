@@ -6,8 +6,9 @@ import type { TeamMember } from "@/types/team";
 
 /**
  * Workspace members (Macrid's CRM → Team, same routes). `GET /teams` answers
- * with the rows at `data`; there is no invite email behind `POST /teams`, so
- * adding someone only creates their record.
+ * with the rows at `data`. `POST /teams` makes the person a sign-in and emails
+ * them the Dexisphere invite with a temporary password (2026-12-29); its
+ * `message` says whether the email went, and `invited: false` when it didn't.
  */
 const normalize = (row: Record<string, unknown>): TeamMember => {
   const username = toText(row.username);
@@ -29,15 +30,19 @@ export async function fetchTeam(): Promise<TeamMember[]> {
 }
 
 /**
- * `POST /teams` wants a name and a username as well as the address, so
- * `nameFromEmail` derives both rather than asking for them. They're
- * placeholders until the backend lets a person set their own.
+ * The name and username come from the address (`nameFromEmail`); the member
+ * can change both in their own settings. Answers the backend's own line.
  */
-export async function inviteMember(email: string, role = "member"): Promise<void> {
+export async function inviteMember(email: string, role = "member"): Promise<{ message: string; invited: boolean }> {
   const address = email.trim();
   const { handle, name } = nameFromEmail(address);
   const { data } = await api.post("/teams", { name, username: handle, email: address, role });
   assertEnvelope(data, "Could not add that member");
+  const body = (data ?? {}) as Record<string, unknown>;
+  return {
+    message: toText(body.message) || `${address} was added to this workspace.`,
+    invited: body.invited !== false,
+  };
 }
 
 export async function removeMember(id: string): Promise<void> {
