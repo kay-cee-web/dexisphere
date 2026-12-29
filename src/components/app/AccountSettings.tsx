@@ -6,6 +6,7 @@ import { DevelopersPanel } from "@/components/developer/DevelopersPanel";
 import { InboxAssistantPanel } from "@/components/inbox/setup/InboxAssistantPanel";
 import { NotificationSettingsPanel } from "@/components/notifications/NotificationSettingsPanel";
 import { useAuth } from "@/hooks/useAuth";
+import { useWorkspaces } from "@/hooks/useWorkspaces";
 import { firstName } from "@/lib/format";
 import { MailboxesPanel } from "./MailboxesPanel";
 import { MembersPanel } from "./MembersPanel";
@@ -23,15 +24,16 @@ export function AccountSettings() {
   const { user, signOut } = useAuth();
   const requested = useSearchParams().get("section");
   const section: SectionId = SECTION_IDS.includes(requested as SectionId) ? (requested as SectionId) : "workspace";
-  const workspace = user ? `${firstName(user.name) || "Your"}'s workspace` : "Your workspace";
+  const { current } = useWorkspaces();
+  const workspace = current?.name ?? (user ? `${firstName(user.name) || "Your"}'s workspace` : "Your workspace");
 
   return (
     /* Same container as the agent's settings, so the two read as one product. */
     <div className="mx-auto grid w-full max-w-400 gap-6 px-4 pb-16 pt-8 sm:px-6 md:grid-cols-[232px_minmax(0,1fr)] md:gap-10 xl:px-10">
-      <SettingsRail workspace={workspace} user={user} value={section} />
+      <SettingsRail workspace={workspace} personal={current?.isPersonal ?? true} value={section} />
 
       <div className="min-w-0">
-        {section === "workspace" && <WorkspacePanel name={workspace} user={user} onSignOut={() => void signOut()} />}
+        {section === "workspace" && <WorkspacePanel user={user} onSignOut={() => void signOut()} />}
         {section === "members" && <MembersPanel user={user} />}
         {section === "plan" && <PlanPanel />}
         {section === "keys" && <KeysPanel />}

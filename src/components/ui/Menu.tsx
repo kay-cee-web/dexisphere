@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { Fragment, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { Check } from "lucide-react";
 import { useDismiss } from "@/hooks/useDismiss";
@@ -8,6 +8,12 @@ import { cn } from "@/lib/cn";
 
 export type MenuItem = {
   label: string;
+  /** Needed when two items can share a label (e.g. workspaces with the same name). */
+  key?: string;
+  /** A second, muted line under the label. */
+  description?: string;
+  /** Draws a hairline above the item, to start a new group. */
+  divider?: boolean;
   icon?: ReactNode;
   /** Navigates instead of acting; `onSelect` still runs, for closing a drawer. */
   href?: string;
@@ -74,16 +80,32 @@ export function Menu({ trigger, items, align = "end", side = "bottom", scroll = 
               children: (
                 <>
                   {item.icon}
-                  <span className="flex-1">{item.label}</span>
+                  {item.description ? (
+                    <span className="grid min-w-0 flex-1">
+                      <span className="truncate">{item.label}</span>
+                      <span className="truncate text-xs text-muted">{item.description}</span>
+                    </span>
+                  ) : (
+                    <span className="flex-1">{item.label}</span>
+                  )}
                   {item.checked && <Check className="text-accent" />}
                 </>
               ),
             };
 
-            return item.href ? (
-              <Link key={item.label} href={item.href} {...shared} />
+            const key = item.key ?? item.label;
+            const node = item.href ? (
+              <Link key={key} href={item.href} {...shared} />
             ) : (
-              <button key={item.label} type="button" disabled={item.disabled} {...shared} />
+              <button key={key} type="button" disabled={item.disabled} {...shared} />
+            );
+            return item.divider ? (
+              <Fragment key={key}>
+                <hr className="my-1 border-line" />
+                {node}
+              </Fragment>
+            ) : (
+              node
             );
           })}
         </div>

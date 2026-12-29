@@ -12,6 +12,7 @@ import { useClipboard } from "@/hooks/useClipboard";
 import { cloneAgent, updateAgent } from "@/lib/agents/actions";
 import { extractApiError } from "@/lib/api/errors";
 import { ApprovalSetting } from "./ApprovalSetting";
+import { PrivateSetting } from "./PrivateSetting";
 import { SendingSetting } from "./SendingSetting";
 import { SettingRow, SettingsSection } from "./SettingsSection";
 
@@ -50,6 +51,7 @@ export function GeneralSettings() {
       <SettingsSection title="Behaviour">
         <SendingSetting agent={agent} />
         <ApprovalSetting agent={agent} />
+        <PrivateSetting agent={agent} />
         <SettingRow label="Model" htmlFor="agent-model" description="The AI model this agent thinks with.">
           <Select
             id="agent-model"

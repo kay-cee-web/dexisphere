@@ -20,6 +20,7 @@ export const PUBLIC_PATHS = ["/", "/login", "/register"] as const;
 
 /** Signed-in sections and the auth steps nobody should land on from a search. */
 export const PRIVATE_PATHS = [
+  "/invite",
   "/agents",
   "/records",
   "/settings",

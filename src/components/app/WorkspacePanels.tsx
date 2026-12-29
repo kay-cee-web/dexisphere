@@ -2,15 +2,21 @@
 
 import Link from "next/link";
 import { ExternalLink, LogOut } from "lucide-react";
+import { toast } from "sonner";
+import { EditableRow } from "@/components/settings/EditableRow";
 import { SettingRow } from "@/components/settings/SettingsSection";
+import { WorkspaceDangerRows } from "@/components/workspaces/WorkspaceDangerRows";
+import { WorkspaceMark } from "@/components/workspaces/WorkspaceMark";
 import { Button } from "@/components/ui/Button";
 import { buttonStyles } from "@/components/ui/button-styles";
+import { MEMBERS_HREF, roleWithArticle } from "@/data/workspaces";
+import { useWorkspaces } from "@/hooks/useWorkspaces";
 import { dexisphereAppLink } from "@/lib/config";
-import { initialsOf } from "@/lib/format";
+import { firstName } from "@/lib/format";
+import { renameWorkspace } from "@/services/workspaces";
 import type { User } from "@/types/auth";
+import type { Workspace } from "@/types/workspace";
 import { PanelHeading, Rows } from "./SettingsPanels";
-
-const SETTINGS = dexisphereAppLink("/settings");
 
 /** The mark sits after the label, at the right edge, like every settings action. */
 function AppLink({ href, children }: { href: string; children: string }) {
@@ -22,32 +28,59 @@ function AppLink({ href, children }: { href: string; children: string }) {
   );
 }
 
-/** Named after the account: there is no workspace endpoint to rename or leave. */
-export function WorkspacePanel({ name, user, onSignOut }: { name: string; user: User | null; onSignOut: () => void }) {
+const who = (w: Workspace) =>
+  w.isPersonal
+    ? "Your own workspace. Make more from the switcher for a team, a client or a brand."
+    : w.mine
+      ? `You own it · ${w.membersCount} ${w.membersCount === 1 ? "member" : "members"}`
+      : `${w.owner?.name || "Someone"} owns it · you're ${roleWithArticle(w.role)}`;
+
+/** The open workspace: its name, who owns and pays for it, and leave or delete. */
+export function WorkspacePanel({ user, onSignOut }: { user: User | null; onSignOut: () => void }) {
+  const { current, canManage, reload } = useWorkspaces();
+  const name = current?.name ?? (user ? `${firstName(user.name) || "Your"}'s workspace` : "Your workspace");
+
+  async function rename(next: string) {
+    if (!current) return;
+    await renameWorkspace(current.id, next);
+    toast.success("Workspace renamed.");
+    await reload();
+  }
+
   return (
     <div className="grid gap-6">
-      <PanelHeading title="Workspace settings" description="Everything your agents create belongs to this workspace." />
+      <PanelHeading title="Workspace settings" description="Everything your agents create belongs to the workspace they work in." />
 
       <div className="grid justify-items-center gap-3 rounded-[14px] border border-line bg-surface px-6 py-8">
-        <span className="grid size-14 place-items-center rounded-2xl bg-accent text-xl font-semibold text-accent-ink shadow-float">
-          {user ? initialsOf(user.name).slice(0, 1) : "?"}
-        </span>
+        <WorkspaceMark name={name} personal={current?.isPersonal ?? true} className="size-14 rounded-2xl text-xl shadow-float" />
         <p className="text-base font-medium text-ink">{name}</p>
-        <p className="max-w-[46ch] text-center text-sm text-muted">
-          Private to your account. Sharing a workspace isn&apos;t something the API offers yet.
-        </p>
+        <p className="max-w-[52ch] text-center text-sm text-muted">{current ? who(current) : "Loading…"}</p>
       </div>
 
       <Rows>
-        <SettingRow label="Avatar" description="Taken from your account initial.">
-          <span className="grid size-9 place-items-center rounded-lg bg-accent text-sm font-semibold text-accent-ink">
-            {user ? initialsOf(user.name).slice(0, 1) : "?"}
-          </span>
+        {current && canManage ? (
+          <EditableRow label="Name" description="Shown in the switcher for everyone in it." value={current.name} required onSave={rename} />
+        ) : (
+          <SettingRow label="Name" description="The owner or an admin can rename it.">
+            <span className="text-sm text-muted">{name}</span>
+          </SettingRow>
+        )}
+        {current && !current.isPersonal && (
+          <SettingRow
+            label="Tokens and plan"
+            description={current.mine ? "Work in it uses your tokens and your plan's limits." : "Work here uses the owner's tokens and plan, not yours."}
+          >
+            <span className="font-mono text-sm text-muted">
+              {current.tokens === null ? "–" : `${current.tokens.toLocaleString("en-US")} tokens`}
+            </span>
+          </SettingRow>
+        )}
+        <SettingRow label="Members" description="Invite people with a link and choose what each can do.">
+          <Link href={MEMBERS_HREF} className={buttonStyles({ variant: "secondary", size: "sm" })}>
+            Members
+          </Link>
         </SettingRow>
-        <SettingRow label="Name" description="Follows the name on your account.">
-          <span className="text-sm text-muted">{name}</span>
-          <AppLink href={SETTINGS}>Edit</AppLink>
-        </SettingRow>
+        {current && <WorkspaceDangerRows workspace={current} />}
         <SettingRow label="Sign out" description="Ends this session in this browser.">
           <Button variant="secondary" size="sm" iconRight={<LogOut className="size-3.5" />} onClick={onSignOut}>
             Sign out

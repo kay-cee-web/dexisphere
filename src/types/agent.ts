@@ -20,6 +20,9 @@ export type AgentRow = {
   role_label?: string | null;
   /** Handoff v2: what it runs on its own — `{count: 2, summary: "Weekdays 8:00"}`. */
   ongoing?: { count?: number | string | null; summary?: string | null } | null;
+  /** Workspaces (2026-12-29): hidden from everyone but its maker, and who made it. */
+  is_private?: boolean | number | null;
+  created_by?: number | string | null;
 };
 
 /** The agent shape every screen uses. */
@@ -40,12 +43,16 @@ export type Agent = {
   roleLabel: string;
   /** How many things it runs on its own, and the first one's schedule ("Weekdays 8:00"). */
   ongoing: { count: number; summary: string };
+  /** Only its maker sees it, even in a shared workspace. */
+  isPrivate: boolean;
+  /** The person who made it ("" on older rows), who alone can make it private. */
+  createdBy: string;
   createdAt: string | null;
   updatedAt: string | null;
 };
 
 /** Fields that can be written back with POST/PUT /agents. */
-export type AgentInput = Partial<Pick<Agent, "name" | "instructions" | "model" | "isActive" | "sendingEnabled">>;
+export type AgentInput = Partial<Pick<Agent, "name" | "instructions" | "model" | "isActive" | "sendingEnabled" | "isPrivate">>;
 
 /** Activity counters from GET /agents/{id}. */
 export type AgentStats = {

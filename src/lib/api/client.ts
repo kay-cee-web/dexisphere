@@ -2,6 +2,7 @@ import axios, { isAxiosError } from "axios";
 import { toast } from "sonner";
 import { getToken } from "@/lib/auth/session";
 import { emitAuthEvent } from "@/lib/auth/events";
+import { getWorkspaceId, setWorkspaceId } from "@/lib/workspaces/id";
 import { USEREND_URL } from "./config";
 import { isTokenExhausted } from "./errors";
 
@@ -14,15 +15,33 @@ export const api = axios.create({
 api.interceptors.request.use((config) => {
   const token = getToken();
   if (token) config.headers.Authorization = `Bearer ${token}`;
+  // The API runs the call inside this workspace (its data, its roles, the owner's tokens).
+  const workspace = getWorkspaceId();
+  if (token && workspace) config.headers["X-Workspace"] = workspace;
   return config;
 });
 
 const AUTH_ROUTES = ["/login", "/register", "/logout"];
 let tokenWarningShown = false;
+let leavingWorkspace = false;
+
+/** Removed from the workspace (or it was deleted): back to the person's own, once. */
+function workspaceGone(error: unknown) {
+  if (!isAxiosError(error) || error.response?.status !== 403) return false;
+  if (error.response.data?.code !== "workspace_gone" || !getWorkspaceId()) return false;
+  if (!leavingWorkspace) {
+    leavingWorkspace = true;
+    setWorkspaceId(null);
+    toast.warning("You're no longer in that workspace, so you're back in your own.");
+    setTimeout(() => window.location.assign("/"), 1200);
+  }
+  return true;
+}
 
 api.interceptors.response.use(
   (response) => response,
   (error: unknown) => {
+    if (workspaceGone(error)) return Promise.reject(error);
     if (!isAxiosError(error) || error.response?.status !== 401) {
       return Promise.reject(error);
     }

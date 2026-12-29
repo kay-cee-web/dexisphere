@@ -1,99 +1,92 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import Link from "next/link";
 import { CircleAlert, Info } from "lucide-react";
-import { toast } from "sonner";
 import { Button } from "@/components/ui/Button";
-import { Input } from "@/components/ui/Input";
-import { extractApiError, fieldErrors } from "@/lib/api/errors";
+import { InviteLinks } from "@/components/workspaces/InviteLinks";
+import { MembersTable } from "@/components/workspaces/MembersTable";
+import { roleWithArticle } from "@/data/workspaces";
 import { useAsync } from "@/hooks/useAsync";
-import { fetchTeam, inviteMember } from "@/services/team";
+import { useWorkspaces } from "@/hooks/useWorkspaces";
+import { PLAN_HREF } from "@/lib/plans/plan";
+import { fetchMembers } from "@/services/workspaces";
+import type { Seats, Workspace } from "@/types/workspace";
 import type { User } from "@/types/auth";
-import { MembersTable, type MemberRow } from "./MembersTable";
 import { PanelHeading } from "./SettingsPanels";
 
-const ownerRow = (user: User | null): MemberRow => ({
-  id: "owner",
-  name: user?.name || "You",
-  email: user?.email ?? "",
-  role: "Owner",
-  owner: true,
-});
+const isFull = (seats: Seats | null) => Boolean(seats && seats.allowed !== null && seats.used >= seats.allowed);
 
-/** Workspace members: the owner plus every `/teams` row. */
+function SeatsNote({ seats, workspace }: { seats: Seats | null; workspace: Workspace }) {
+  if (!seats) return null;
+  const full = isFull(seats);
+  const text =
+    seats.allowed === null
+      ? "Your plan has no limit on team members."
+      : seats.allowed === 0
+        ? "Your plan includes no team members, so nobody can be invited yet."
+        : `${seats.used} of ${seats.allowed} team ${seats.allowed === 1 ? "seat" : "seats"} on the plan used, across all ${workspace.mine ? "your" : "the owner's"} workspaces.`;
+
+  return (
+    <p className={`flex flex-wrap items-center gap-2 rounded-xl px-3 py-2.5 text-xs ${full ? "bg-warn-soft text-warn" : "bg-raised/60 text-muted"}`}>
+      <Info className="size-3.5 shrink-0" />
+      <span className="flex-1">{text}</span>
+      {full && workspace.mine && (
+        <Link href={PLAN_HREF} className="font-medium underline underline-offset-2">
+          Upgrade plan
+        </Link>
+      )}
+    </p>
+  );
+}
+
+/** Who's in the open workspace, their roles, and the invite links. */
 export function MembersPanel({ user }: { user: User | null }) {
-  const team = useAsync(fetchTeam, [], "Could not load your members");
-  const [email, setEmail] = useState("");
-  const [error, setError] = useState("");
-  const [saving, setSaving] = useState(false);
-
-  const rows = team.data ? [ownerRow(user), ...team.data.map((m) => ({ ...m, owner: false }))] : null;
-
-  async function invite(event: FormEvent) {
-    event.preventDefault();
-    const address = email.trim();
-    if (!address) return setError("Type the email address to add.");
-    setSaving(true);
-    try {
-      const { message, invited } = await inviteMember(address);
-      if (invited) toast.success(message);
-      else toast.warning(message);
-      setEmail("");
-      team.reload();
-    } catch (err) {
-      setError(fieldErrors(err).email ?? "");
-      toast.error(extractApiError(err, "Could not add that member"));
-    }
-    setSaving(false);
-  }
+  const { current, canManage } = useWorkspaces();
+  const id = current?.id ?? "";
+  const data = useAsync(() => (id ? fetchMembers(id) : new Promise<never>(() => {})), [id], "Could not load the members");
 
   return (
     <div className="grid gap-6">
-      <PanelHeading title="Members" description="Who works in this workspace, and what they can reach." />
+      <PanelHeading
+        title="Members"
+        description={
+          current?.isPersonal
+            ? "Invite people to your own workspace, or make a new workspace for a team or client from the switcher."
+            : `Who works in ${current?.name ?? "this workspace"}, and what they can do. Their work here uses ${current?.mine ? "your" : "the owner's"} tokens and plan.`
+        }
+      />
 
-      <form onSubmit={invite} className="flex flex-wrap items-start gap-2" noValidate>
-        <div className="grid min-w-52 flex-1 gap-1.5">
-          <label htmlFor="invite-email" className="sr-only">
-            Email to add
-          </label>
-          <Input
-            id="invite-email"
-            type="email"
-            autoComplete="off"
-            placeholder="Email address to add"
-            value={email}
-            invalid={Boolean(error)}
-            onChange={(event) => {
-              setEmail(event.target.value);
-              setError("");
-            }}
-          />
-          {error && (
-            <p role="alert" className="text-xs text-bad">
-              {error}
-            </p>
-          )}
-        </div>
-        <Button type="submit" loading={saving} className="h-11">
-          Add member
-        </Button>
-      </form>
+      {current && canManage && data.data && (
+        <>
+          <SeatsNote seats={data.data.seats} workspace={current} />
+          <InviteLinks workspaceId={current.id} invites={data.data.invites} full={isFull(data.data.seats)} onChanged={data.reload} />
+        </>
+      )}
 
-      <p className="flex items-start gap-2 rounded-xl bg-raised/60 px-3 py-2.5 text-xs text-muted">
-        <Info className="mt-px size-3.5 shrink-0" />
-        Each person you add gets an email with their sign-in details. Everyone you add joins as a member.
-      </p>
+      {current && !canManage && (
+        <p className="flex items-start gap-2 rounded-xl bg-raised/60 px-3 py-2.5 text-xs text-muted">
+          <Info className="mt-px size-3.5 shrink-0" />
+          You&apos;re {roleWithArticle(current.role)} here. The owner
+          or an admin invites people and changes roles.
+        </p>
+      )}
 
-      {team.status === "error" ? (
+      {data.status === "error" ? (
         <p role="alert" className="flex flex-wrap items-center gap-2 rounded-xl bg-bad-soft px-4 py-3 text-sm text-bad">
           <CircleAlert className="size-4" />
-          {team.error}
-          <Button variant="ghost" size="sm" className="ml-auto" loading={team.refreshing} onClick={team.reload}>
+          {data.error}
+          <Button variant="ghost" size="sm" className="ml-auto" loading={data.refreshing} onClick={data.reload}>
             Try again
           </Button>
         </p>
       ) : (
-        <MembersTable rows={rows} onChanged={team.reload} />
+        <MembersTable
+          workspaceId={id}
+          rows={data.data?.members ?? null}
+          meId={String(user?.id ?? "")}
+          canManage={canManage}
+          onChanged={data.reload}
+        />
       )}
     </div>
   );

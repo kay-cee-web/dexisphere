@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import { useAuth } from "@/hooks/useAuth";
+import { useWorkspaces } from "@/hooks/useWorkspaces";
 import { getServerTokenBalance, getTokenBalance, subscribeTokenBalance } from "@/lib/tokens/balance";
 
 /** `num_tokens` off the user row; missing or unreadable is null (no pill), never 0 ("No tokens left"). */
@@ -15,10 +16,14 @@ function accountBalance(raw: unknown): number | null {
  * Tokens left on the account: the last chat reply's `tokens_remaining` when
  * this session has had one, else `num_tokens` from `GET /user` — the same
  * running balance (seen 2026-12-24: 96,321 on both) — so it shows from the
- * first load instead of only after a message.
+ * first load instead of only after a message. Inside someone else's
+ * workspace it's the owner's balance, since theirs pays for the work.
  */
 export function useTokenBalance() {
   const fromChat = useSyncExternalStore(subscribeTokenBalance, getTokenBalance, getServerTokenBalance);
   const { user } = useAuth();
-  return fromChat ?? accountBalance(user?.num_tokens);
+  const { current } = useWorkspaces();
+  if (fromChat !== null && fromChat !== undefined) return fromChat;
+  if (current && current.tokens !== null) return current.tokens;
+  return accountBalance(user?.num_tokens);
 }

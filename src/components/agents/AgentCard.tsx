@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { Lock } from "lucide-react";
 import { Pill } from "@/components/ui/Pill";
 import { runsWords } from "@/data/schedules";
 import { categoryOf } from "@/lib/agents/category";
@@ -25,10 +26,18 @@ type AgentCardProps = {
   category?: IdeaCategory;
 };
 
-/** A role agent's label, small, beside its name (handoff v2). */
+/** A role agent's label, small, beside its name (handoff v2), and a lock when only its maker sees it. */
 function RoleTag({ agent }: { agent: Agent }) {
-  if (!agent.roleLabel) return null;
-  return <Pill className="shrink-0 text-xs">{agent.roleLabel}</Pill>;
+  return (
+    <>
+      {agent.roleLabel && <Pill className="shrink-0 text-xs">{agent.roleLabel}</Pill>}
+      {agent.isPrivate && (
+        <span title="Private: only you can see it" className="shrink-0 text-muted">
+          <Lock className="size-3.5" aria-label="Private" />
+        </span>
+      )}
+    </>
+  );
 }
 
 function StatusPills({ agent }: { agent: Agent }) {

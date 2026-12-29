@@ -10,6 +10,7 @@ import { cn } from "@/lib/cn";
 import { AppSidebar } from "./AppSidebar";
 import { BottomTabs } from "./BottomTabs";
 import { SidebarRail } from "./SidebarRail";
+import { ViewerNotice } from "@/components/workspaces/ViewerNotice";
 import { TopBar } from "./TopBar";
 
 /**
@@ -33,13 +34,13 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <div
       className={cn(
-        // Two rows on desktop: the bell's bar (empty where a page draws its own) over <main>.
-        "flex h-dvh flex-col lg:grid lg:grid-rows-[auto_minmax(0,1fr)]",
+        // Three rows on desktop: the viewer notice (usually empty), the bell's bar (empty where a page draws its own), <main>.
+        "flex h-dvh flex-col lg:grid lg:grid-rows-[auto_auto_minmax(0,1fr)]",
         sidebar.collapsed ? "lg:grid-cols-[64px_minmax(0,1fr)]" : "lg:grid-cols-[272px_minmax(0,1fr)]",
       )}
     >
       {/* Translucent, so the page backdrop glows through. */}
-      <aside className="hidden h-dvh border-r border-line bg-surface/55 backdrop-blur-xl lg:row-span-2 lg:block">
+      <aside className="hidden h-dvh border-r border-line bg-surface/55 backdrop-blur-xl lg:row-span-3 lg:block">
         {sidebar.collapsed ? <SidebarRail onExpand={sidebar.toggle} /> : <AppSidebar onCollapse={sidebar.toggle} />}
       </aside>
 
@@ -51,6 +52,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <NotificationBell compact className="ml-auto" />
       </header>
 
+      <ViewerNotice />
       <TopBar />
 
       <div
@@ -79,7 +81,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       {/* `relative`: a scroll box clips only what's positioned inside it. Without it, any absolute
           descendant (every `sr-only` label) is placed against the page instead, and on a short
           window it stretches the document, adding a blank band and a second scrollbar. */}
-      <main id="app-main" className="relative min-h-0 min-w-0 flex-1 overflow-y-auto lg:col-start-2 lg:row-start-2">
+      <main id="app-main" className="relative min-h-0 min-w-0 flex-1 overflow-y-auto lg:col-start-2 lg:row-start-3">
         {children}
       </main>
 

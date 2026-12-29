@@ -16,7 +16,7 @@ export function TopBar() {
   if (pathname === "/" || isAgentWorkspace(pathname)) return null;
 
   return (
-    <div className="hidden min-h-14 items-center justify-end gap-2 px-6 pt-4 lg:col-start-2 lg:row-start-1 lg:flex">
+    <div className="hidden min-h-14 items-center justify-end gap-2 px-6 pt-4 lg:col-start-2 lg:row-start-2 lg:flex">
       <NotificationBell floating />
       <TokenBalance floating />
     </div>

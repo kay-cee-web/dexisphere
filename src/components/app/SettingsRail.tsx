@@ -3,8 +3,7 @@
 import Link from "next/link";
 import { Bell, Code2, CreditCard, Inbox, KeyRound, Mail, Palette, UserRound, Users, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/cn";
-import { initialsOf } from "@/lib/format";
-import type { User } from "@/types/auth";
+import { WorkspaceMark } from "@/components/workspaces/WorkspaceMark";
 
 export type SectionId =
   | "workspace" | "members" | "plan" | "keys" | "developers" | "mailboxes" | "inbox" | "personal" | "notifications" | "appearance";
@@ -41,7 +40,7 @@ const GROUPS: { heading: string; items: Item[] }[] = [
 ];
 
 /** Grouped section list: a sticky column beside the panel, a scrolling row on phones. */
-export function SettingsRail({ workspace, user, value }: { workspace: string; user: User | null; value: SectionId }) {
+export function SettingsRail({ workspace, personal, value }: { workspace: string; personal: boolean; value: SectionId }) {
   return (
     <nav
       aria-label="Settings sections"
@@ -66,9 +65,7 @@ export function SettingsRail({ workspace, user, value }: { workspace: string; us
               {Icon ? (
                 <Icon />
               ) : (
-                <span className="grid size-4.5 shrink-0 place-items-center rounded bg-accent text-[0.6rem] font-semibold text-accent-ink">
-                  {user ? initialsOf(user.name).slice(0, 1) : "?"}
-                </span>
+                <WorkspaceMark name={workspace} personal={personal} className="size-4.5 rounded text-[0.6rem]" />
               )}
               <span className="min-w-0 truncate">{id === "workspace" ? workspace : label}</span>
             </Link>

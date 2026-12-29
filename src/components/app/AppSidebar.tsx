@@ -34,7 +34,7 @@ export function AppSidebar({ onNavigate, onCollapse }: AppSidebarProps) {
         )}
       </div>
 
-      <UserMenu placement="bottom" />
+      <UserMenu placement="bottom" onNavigate={onNavigate} />
 
       <nav aria-label="Agents" className="grid gap-1">
         {MAIN_NAV.map(({ href, label, Icon, matchPrefix }) => (

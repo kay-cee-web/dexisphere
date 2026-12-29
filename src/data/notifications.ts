@@ -12,6 +12,7 @@ const GROUP_LABELS: Record<string, string> = {
   campaigns: "Campaigns",
   autopilot: "Ongoing work",
   agent: "Agents",
+  workspace: "Workspace",
 };
 
 export const groupLabel = (key: string) =>
@@ -20,7 +21,7 @@ export const groupLabel = (key: string) =>
 /** The bell's group chips, in the handoff's order; each value is sent as `group=`. */
 export const BELL_GROUPS: { value: string; label: string }[] = [
   { value: "all", label: "All" },
-  ...["payments", "customers", "inbox", "campaigns", "agent", "autopilot"].map((value) => ({ value, label: groupLabel(value) })),
+  ...["payments", "customers", "inbox", "campaigns", "agent", "autopilot", "workspace"].map((value) => ({ value, label: groupLabel(value) })),
 ];
 
 /** The event table's columns, Bell first. */

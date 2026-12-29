@@ -16,6 +16,8 @@ export function normalizeAgent(row: AgentRow): Agent {
     role: toText(row.role),
     roleLabel: toText(row.role_label),
     ongoing: { count: toNumber(row.ongoing?.count), summary: toText(row.ongoing?.summary) },
+    isPrivate: toBool(row.is_private, false),
+    createdBy: row.created_by == null ? "" : String(row.created_by),
     createdAt: row.created_at ?? null,
     updatedAt: row.updated_at ?? row.created_at ?? null,
   };
@@ -29,6 +31,7 @@ export function toAgentPayload(input: AgentInput) {
   if (input.model !== undefined) payload.model = input.model;
   if (input.isActive !== undefined) payload.is_active = input.isActive;
   if (input.sendingEnabled !== undefined) payload.sending_enabled = input.sendingEnabled;
+  if (input.isPrivate !== undefined) payload.is_private = input.isPrivate;
   return payload;
 }
 
