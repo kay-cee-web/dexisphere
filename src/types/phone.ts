@@ -18,13 +18,20 @@ export type PhoneLine = {
   transferTo: string;
   canBook: boolean;
   maxMinutes: number;
+  /** Text a caller back when a call is missed or drops. */
+  textBack: boolean;
+  /** The owner's own wording; empty = the default. `{agent}` becomes the agent's name. */
+  textBackMessage: string;
   lastError: string;
   callsToday: number;
   minutesMonth: number;
 };
 
 /** What the settings form edits. */
-export type PhoneInput = Pick<PhoneLine, "isActive" | "senderId" | "phoneNumberId" | "answerCalls" | "greeting" | "voice" | "transferTo" | "canBook" | "maxMinutes">;
+export type PhoneInput = Pick<
+  PhoneLine,
+  "isActive" | "senderId" | "phoneNumberId" | "answerCalls" | "greeting" | "voice" | "transferTo" | "canBook" | "maxMinutes" | "textBack" | "textBackMessage"
+>;
 
 export type PhoneSettings = {
   line: PhoneLine | null;
@@ -39,6 +46,11 @@ export type PhoneSettings = {
   tokensPerMinuteNumber: number;
   /** The least a number costs a month. */
   monthlyFrom: number;
+  /** The default text-back, with this agent's name in it. */
+  textBackExample: string;
+  /** Tokens per text on a bought number: same country / abroad. Free on the user's own Twilio. */
+  textTokensLocal: number;
+  textTokensAbroad: number;
   /** The server has the voice bridge set up. */
   ready: boolean;
 };
@@ -79,6 +91,8 @@ export type PhoneCall = {
   duration: number;
   tokens: number;
   error: string;
+  /** The text sent to a caller after a missed or dropped call. */
+  textBack: { sentAt: string; status: string; error: string } | null;
   createdAt: string;
   endedAt: string;
   purpose: string;

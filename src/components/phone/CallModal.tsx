@@ -16,6 +16,7 @@ import { formatDateTime } from "@/lib/format";
 import { minutesOf, whoOf } from "@/lib/phone/normalize";
 import { deleteCall, fetchCall } from "@/services/phone";
 import { CallTranscript } from "./CallTranscript";
+import { TextBackNote } from "./TextBackNote";
 
 type Props = { callId: string; onChanged: () => void; onClose: () => void };
 
@@ -63,6 +64,7 @@ export function CallModal({ callId, onChanged, onClose }: Props) {
             </div>
           )}
           {c.error && <p className="text-sm text-bad">{c.error}</p>}
+          {c.textBack && <TextBackNote textBack={c.textBack} />}
           {c.transcript.length ? (
             <CallTranscript turns={c.transcript} agentName={c.agentName} />
           ) : (

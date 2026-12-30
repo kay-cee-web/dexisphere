@@ -26,6 +26,8 @@ export function normalizeAppointment(row: Row): Appointment {
     location: toText(row.location) || toText(row.meeting_url),
     fromBookingPage: toText(row.source) === "booking_page",
     createdAt: textOrNull(row.created_at),
+    reminderSentAt: textOrNull(row.reminder_sent_at),
+    reminderError: toText(row.reminder_error),
   };
 }
 

@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { CalendarDays } from "lucide-react";
+import { BellRing, CalendarDays } from "lucide-react";
+import { Button } from "@/components/ui/Button";
 import type { Column } from "@/components/ui/DataTable";
 import { Pill } from "@/components/ui/Pill";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
@@ -11,6 +12,7 @@ import { fetchAppointments } from "@/services/appointments";
 import type { Appointment } from "@/types/records";
 import { StackCell, StatusCell, TextCell } from "./cells";
 import { RecordsView } from "./RecordsView";
+import { ReminderSettingsModal } from "./ReminderSettingsModal";
 
 type When = "upcoming" | "past" | "all";
 
@@ -29,6 +31,17 @@ const columns: Column<Appointment>[] = [
   { key: "duration", header: "Length", numeric: true, wide: true, cell: (a) => <TextCell value={a.durationMinutes && `${a.durationMinutes} min`} /> },
   { key: "attendee", header: "Attendee", cell: (a) => <StackCell primary={a.attendeeName || a.attendeeEmail || "—"} secondary={a.attendeeName && a.attendeeEmail} /> },
   { key: "status", header: "Status", cell: (a) => <StatusCell status={a.status} /> },
+  {
+    key: "reminder",
+    header: "Reminder",
+    wide: true,
+    cell: (a) =>
+      a.reminderSentAt ? (
+        <StackCell primary={<Pill tone={a.reminderError ? "warn" : "good"}>{a.reminderError ? "Partly sent" : "Sent"}</Pill>} secondary={a.reminderError || formatDateTime(a.reminderSentAt)} />
+      ) : (
+        <TextCell value="" />
+      ),
+  },
 ];
 
 const matches = (a: Appointment, q: string) =>
@@ -49,6 +62,7 @@ export function AppointmentsView() {
     "Could not load appointments",
   );
   const [when, setWhen] = useState<When>("upcoming");
+  const [reminders, setReminders] = useState(false);
   const data = state.data ? inWindow(state.data.rows, when, state.data.loadedAt) : null;
 
   return (
@@ -60,16 +74,20 @@ export function AppointmentsView() {
       matches={matches}
       searchPlaceholder="Search by title, attendee or location"
       toolbar={
-        <SegmentedControl
-          label="Time range"
-          value={when}
-          onChange={setWhen}
-          options={[
-            { value: "upcoming", label: "Upcoming" },
-            { value: "past", label: "Past" },
-            { value: "all", label: "All" },
-          ]}
-        />
+        <div className="flex flex-wrap items-center gap-2">
+          <SegmentedControl
+            label="Time range"
+            value={when}
+            onChange={setWhen}
+            options={[
+              { value: "upcoming", label: "Upcoming" },
+              { value: "past", label: "Past" },
+              { value: "all", label: "All" },
+            ]}
+          />
+          <Button variant="secondary" size="sm" icon={<BellRing className="size-3.5" />} onClick={() => setReminders(true)}>Reminders</Button>
+          {reminders && <ReminderSettingsModal onClose={() => setReminders(false)} />}
+        </div>
       }
       empty={{
         icon: <CalendarDays />,

@@ -7,7 +7,9 @@ import { extractApiError } from "@/lib/api/errors";
 import { fetchPhone, savePhone } from "@/services/phone";
 import type { PhoneInput, PhoneSettings } from "@/types/phone";
 
-const FIELDS: (keyof PhoneInput)[] = ["isActive", "senderId", "phoneNumberId", "answerCalls", "greeting", "voice", "transferTo", "canBook", "maxMinutes"];
+const FIELDS: (keyof PhoneInput)[] = [
+  "isActive", "senderId", "phoneNumberId", "answerCalls", "greeting", "voice", "transferTo", "canBook", "maxMinutes", "textBack", "textBackMessage",
+];
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
 /**

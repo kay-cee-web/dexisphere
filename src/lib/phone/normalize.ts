@@ -13,6 +13,8 @@ const toInput = (r: Row): PhoneInput => ({
   transferTo: toText(r.transfer_to),
   canBook: toBool(r.can_book, true),
   maxMinutes: toNumber(r.max_minutes) || 10,
+  textBack: toBool(r.text_back, true),
+  textBackMessage: toText(r.text_back_message),
 });
 
 const toLine = (r: Row): PhoneLine => ({
@@ -38,6 +40,9 @@ export function toPhoneSettings(data: unknown): PhoneSettings {
     tokensPerMinute: toNumber(pricing.tokens_per_minute) || 400,
     tokensPerMinuteNumber: toNumber(pricing.tokens_per_minute_number) || 480,
     monthlyFrom: toNumber(pricing.monthly_from) || 8000,
+    textBackExample: toText(((d.defaults ?? {}) as Row).text_back_example),
+    textTokensLocal: toNumber(pricing.text_tokens_local) || 300,
+    textTokensAbroad: toNumber(pricing.text_tokens_abroad) || 1500,
     ready: toBool(d.ready, false),
   };
 }
@@ -69,6 +74,12 @@ const toTurn = (t: unknown): CallTurn => {
   return { role: r.role === "agent" ? "agent" : "caller", text: toText(r.text), at: r.at === null || r.at === undefined ? null : toNumber(r.at) };
 };
 
+const toTextBack = (v: unknown): PhoneCall["textBack"] => {
+  if (!v || typeof v !== "object") return null;
+  const r = v as Row;
+  return { sentAt: toText(r.sent_at), status: toText(r.status), error: toText(r.error) };
+};
+
 export function toCall(raw: unknown): PhoneCall {
   const r = (raw ?? {}) as Row;
   return {
@@ -87,6 +98,7 @@ export function toCall(raw: unknown): PhoneCall {
     duration: toNumber(r.duration),
     tokens: toNumber(r.tokens),
     error: toText(r.error),
+    textBack: toTextBack(r.text_back),
     createdAt: toText(r.created_at),
     endedAt: toText(r.ended_at),
     purpose: toText(r.purpose),

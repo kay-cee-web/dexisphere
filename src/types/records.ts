@@ -63,6 +63,9 @@ export type Appointment = {
   location: string;
   fromBookingPage: boolean;
   createdAt: string | null;
+  /** When the reminder went out, and why part of it couldn't. */
+  reminderSentAt: string | null;
+  reminderError: string;
 };
 
 export type EmailCampaign = {

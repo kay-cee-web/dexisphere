@@ -9,6 +9,7 @@ import { useWorkspace } from "@/components/workspace/WorkspaceContext";
 import { knowledgeHref } from "@/data/knowledge";
 import { CALLS_HREF } from "@/data/phone";
 import { usePhoneSettings } from "@/hooks/usePhoneSettings";
+import { MissedCallText } from "./MissedCallText";
 import { OwnNumber } from "./OwnNumber";
 import { PhoneFields } from "./PhoneFields";
 import { PhoneTestCall } from "./PhoneTestCall";
@@ -50,6 +51,7 @@ export function PhoneSettings() {
       {!s.ready && <Alert>Phone calls aren&apos;t switched on for this server yet.</Alert>}
       {(state.error || line?.lastError) && <Alert>{state.error || line?.lastError}</Alert>}
       <PhoneFields state={state} agentName={agent.name} agentId={agent.id} />
+      <MissedCallText state={state} agentName={agent.name} />
       {line?.phoneNumber && <OwnNumber key={line.phoneNumber} agentId={agent.id} line={line} />}
       <PhoneTestCall agentId={agent.id} agentName={agent.name} disabled={!line?.isActive || state.dirty} />
 

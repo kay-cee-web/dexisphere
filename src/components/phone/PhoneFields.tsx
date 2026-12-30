@@ -30,7 +30,7 @@ export function PhoneFields({ state, agentName, agentId }: { state: PhoneSetting
         <div className="grid gap-2 p-4">
           <label htmlFor="ph-greeting" className="text-sm font-medium text-ink">Greeting</label>
           <Textarea id="ph-greeting" rows={2} maxLength={400} value={f.greeting} onChange={(e) => state.set("greeting", e.target.value)} />
-          <p className="text-sm text-muted">The first thing callers hear. Say the business name and that it&apos;s a virtual assistant.</p>
+          <p className="text-sm text-muted">The first thing callers hear. Say your name and the business name.</p>
         </div>
         <SettingRow label="Voice" htmlFor="ph-voice">
           <Select id="ph-voice" className="w-56" value={f.voice} onChange={(e) => state.set("voice", e.target.value)}>
