@@ -39,7 +39,7 @@ export function NeedActions({ actions, running, onRun }: NeedActionsProps) {
           autoFocus
           value={instruction}
           onChange={(event) => setInstruction(event.target.value)}
-          placeholder="Make it shorter"
+          placeholder={asking.placeholder || "Make it shorter"}
           maxLength={500}
           disabled={Boolean(running)}
           className="h-9"

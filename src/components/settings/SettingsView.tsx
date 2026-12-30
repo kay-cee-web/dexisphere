@@ -1,7 +1,9 @@
 "use client";
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Activity, Radio, SlidersHorizontal } from "lucide-react";
+import { Activity, MessageSquareText, Phone, Radio, SlidersHorizontal } from "lucide-react";
+import { PhoneSettings } from "@/components/phone/PhoneSettings";
+import { WebsiteChatSettings } from "@/components/websiteChat/WebsiteChatSettings";
 import { cn } from "@/lib/cn";
 import { ChannelsSettings } from "./ChannelsSettings";
 import { GeneralSettings } from "./GeneralSettings";
@@ -10,12 +12,14 @@ import { UsageSettings } from "./UsageSettings";
 const SECTIONS = [
   { id: "general", label: "General", Icon: SlidersHorizontal },
   { id: "channels", label: "Channels", Icon: Radio },
+  { id: "website", label: "Website chat", Icon: MessageSquareText },
+  { id: "phone", label: "Phone", Icon: Phone },
   { id: "usage", label: "Usage", Icon: Activity },
 ] as const;
 
 type SectionId = (typeof SECTIONS)[number]["id"];
 
-/** ?section=general|channels|usage and, for channels, &channel=whatsapp|telegram|extension. */
+/** ?section=general|channels|website|phone|usage and, for channels, &channel=whatsapp|telegram|extension. */
 export function SettingsView() {
   const router = useRouter();
   const pathname = usePathname();
@@ -62,6 +66,8 @@ export function SettingsView() {
           {section === "channels" && (
             <ChannelsSettings channel={params.get("channel")} onChannel={(channel) => go("channels", channel)} />
           )}
+          {section === "website" && <WebsiteChatSettings />}
+          {section === "phone" && <PhoneSettings />}
           {section === "usage" && <UsageSettings />}
         </div>
       </div>

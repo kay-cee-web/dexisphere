@@ -96,4 +96,10 @@ export const PROSPECTING: Idea[] = [
     platforms: [],
     description: "Every week, work out what each list cost me per customer and per closed deal, and rank them.",
   },
+  {
+    title: "Customers into Airtable",
+    outcomes: ["Every new customer copied", "Source and status filled in", "One table you already use"],
+    platforms: ["airtable"],
+    description: "Copy every new customer into my Airtable table with their source, status and contact details.",
+  },
 ];

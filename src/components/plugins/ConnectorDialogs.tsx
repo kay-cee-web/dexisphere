@@ -16,10 +16,11 @@ import { PaymentAlertsModal } from "./PaymentAlertsModal";
 import { PaymentConnectModal } from "./PaymentConnectModal";
 import { SendersModal } from "./SendersModal";
 import { WorkToolConnectModal } from "./WorkToolConnectModal";
+import { WorkToolSetupModal } from "./WorkToolSetupModal";
 
 /** Every dialog `ConnectorFlowsProvider` can have open. One at a time. */
 export type Dialog =
-  | { kind: "key" | "payment" | "work" | "alerts" | "list" | "senders" | "disconnect"; connector: Connector }
+  | { kind: "key" | "payment" | "work" | "setup" | "alerts" | "list" | "senders" | "disconnect"; connector: Connector }
   | { kind: "mailbox" | "mailboxes" | "apis" };
 
 type Props = {
@@ -66,6 +67,12 @@ export function ConnectorDialogs({ dialog, connections, source, setDialog, onCha
 
   if (dialog.kind === "work") {
     return <WorkToolConnectModal connector={dialog.connector} onClose={close} onConnected={onChanged} />;
+  }
+
+  if (dialog.kind === "setup") {
+    const id = stateOf(dialog.connector)?.recordId;
+    if (!id) return null;
+    return <WorkToolSetupModal connector={dialog.connector} connectionId={id} onClose={close} onSaved={onChanged} />;
   }
 
   if (dialog.kind === "alerts") {

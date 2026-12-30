@@ -8,6 +8,7 @@ import { EMAIL_PLATFORM_CONNECTORS } from "./emailPlatforms";
 import { MESSAGING_CONNECTORS } from "./messaging";
 import { PAYMENT_CONNECTORS } from "./payments";
 import { PLANNED_CONNECTORS } from "./planned";
+import { DATA_APP_CONNECTORS } from "./dataApps";
 import { WORK_TOOL_CONNECTORS } from "./workTools";
 
 /**
@@ -27,6 +28,7 @@ export const CONNECTOR_CATEGORIES: { key: ConnectorCategory; label: string; blur
   { key: "prospect", label: "Prospect sources", blurb: "Where Dexisphere looks for businesses worth contacting." },
   { key: "email_platform", label: "Email platforms", blurb: "Keep a list you already own in step with your pipeline." },
   { key: "work", label: "Work tools", blurb: "Post where your team reads, and hear what changed without opening anything." },
+  { key: "data", label: "Databases & CRMs", blurb: "Agents add and update records there, and new ones can start your flows." },
   { key: "planned", label: "Others", blurb: "Workflows ask for these. The routes are still being built." },
 ];
 
@@ -99,6 +101,7 @@ export const CONNECTORS: Connector[] = [
   },
   ...EMAIL_PLATFORM_CONNECTORS,
   ...WORK_TOOL_CONNECTORS,
+  ...DATA_APP_CONNECTORS,
   ...APP_CONNECTORS,
   ...PLANNED_CONNECTORS,
 ];

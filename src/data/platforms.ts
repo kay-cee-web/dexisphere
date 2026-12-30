@@ -21,11 +21,18 @@ export const PLATFORMS = {
   inbox: { name: "Inbox", connectors: ["mailbox", "outlook_mail"] },
   whatsapp: { name: "WhatsApp", connectors: ["whatsapp_business"] },
   sms: { name: "SMS", connectors: ["twilio"] },
+  /** Voice calls on the user's own Twilio number (an agent's Settings › Phone, 2026-12-30). */
+  phone: { name: "Phone", connectors: ["twilio"] },
   calendar: { name: "Calendar", connectors: ["calendar", "outlook_mail"] },
   slack: { name: "Slack", connectors: ["slack"] },
   jira: { name: "Jira", connectors: ["jira"] },
   github: { name: "GitHub", connectors: ["github"] },
   shopify: { name: "Shopify", connectors: ["shopify"] },
+  /** Apps agents write to with `write_to_app`, and whose new entries can start flows (2026-12-30). */
+  notion: { name: "Notion", connectors: ["notion"] },
+  hubspot: { name: "HubSpot", connectors: ["hubspot"] },
+  airtable: { name: "Airtable", connectors: ["airtable"] },
+  google_sheet: { name: "Google Sheets", connectors: ["google_sheets"] },
   /** The user's own payment accounts, read-only. Any one of them will do; Stripe stands for them on cards. */
   payments: { name: "a payment account", connectors: ["stripe", "paypal", "paystack", "flutterwave", "paddle", "lemonsqueezy"] },
   // No bank, image generation or email verification: none of the three is a

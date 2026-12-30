@@ -1,8 +1,8 @@
 import { api } from "@/lib/api/client";
 import { assertEnvelope } from "@/lib/api/errors";
 import { pickList, pickOne, toText } from "@/lib/api/pick";
-import { toConnection, toProvider } from "@/lib/workTools/normalize";
-import type { WorkToolConnection, WorkToolProvider } from "@/types/workTool";
+import { toConnection, toProvider, toTarget } from "@/lib/workTools/normalize";
+import type { WorkToolConnected, WorkToolConnection, WorkToolProvider, WorkToolTarget } from "@/types/workTool";
 
 /**
  * /work-tools owns Slack, Telegram channels, Jira, GitHub and Shopify (backend
@@ -55,11 +55,41 @@ const bodyOf = ({ watch, notifyChannel, everyMinutes }: WorkToolSetup): Row => (
   ...(everyMinutes ? { every_minutes: everyMinutes } : {}),
 });
 
-/** The credentials are tested before they're saved, and never returned. */
-export async function connectWorkTool(provider: string, setup: WorkToolSetup, name: string) {
+/**
+ * The credentials are tested before they're saved, and never returned. An app
+ * answers with its next step: the databases or tables to pick from, or (Google
+ * Sheets) the script to paste into the sheet.
+ */
+export async function connectWorkTool(provider: string, setup: WorkToolSetup, name: string): Promise<WorkToolConnected> {
   const { data } = await api.post("/work-tools", { provider, credentials: setup.credentials, ...bodyOf(setup) });
   assertEnvelope(data, `Could not connect ${name}`);
-  return messageOf(data, `${name} connected.`);
+  return {
+    message: messageOf(data, `${name} connected.`),
+    id: toText(pickOne<Row>(data, "connection").id),
+    targets: pickList<Row>(data, "targets").map(toTarget),
+    script: toText((data as Row).script),
+  };
+}
+
+/** What the saved key can see now, to pick or change the database or table. */
+export async function fetchWorkToolTargets(id: string, name: string): Promise<{ targets: WorkToolTarget[]; current: string }> {
+  const { data } = await api.get(`/work-tools/${id}/targets`);
+  assertEnvelope(data, `Could not read ${name}`);
+  return { targets: pickList<Row>(data, "targets").map(toTarget), current: toText((data as Row).current) };
+}
+
+/** Point an app at a database or table. A new one starts from now, never from its backlog. */
+export async function setWorkToolTarget(id: string, target: WorkToolTarget, name: string) {
+  const { data } = await api.put(`/work-tools/${id}`, { target_id: target.id, target_name: target.name });
+  assertEnvelope(data, `Could not update ${name}`);
+  return messageOf(data, "Saved.");
+}
+
+/** A Google Sheets connection's script, to paste again. */
+export async function fetchSheetScript(id: string): Promise<string> {
+  const { data } = await api.get(`/work-tools/${id}/script`);
+  assertEnvelope(data, "Could not load the script");
+  return toText((data as Row).script);
 }
 
 /** What it watches, where it reports and how often — not the credentials. */

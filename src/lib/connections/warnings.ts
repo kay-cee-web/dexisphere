@@ -17,7 +17,11 @@ export function disconnectWarning(connector: Connector, detail: string) {
     return `Agents stop seeing ${connector.name} payments and live alerts stop. The webhook link you pasted into ${connector.name} stops working too.`;
   }
   if (connector.store === "work_tools") {
-    return modeOf(connector.key) === "speak"
+    const mode = modeOf(connector.key);
+    if (mode === "app") {
+      return `Agents can't add or update anything in ${connector.name}${which} any more, and flows that start from it stop. Nothing already in ${connector.name} is touched.`;
+    }
+    return mode === "speak"
       ? `Agents stop posting to ${connector.name}${which}. Anything already posted stays where it is.`
       : `Agents stop watching ${connector.name}${which} and stop telling you what changed there. Nothing inside ${connector.name} is touched.`;
   }

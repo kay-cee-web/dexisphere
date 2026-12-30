@@ -1,6 +1,7 @@
 import { GitPullRequest, Hash, Megaphone, ShoppingBag, Ticket } from "lucide-react";
 import type { Connector, ConnectorField } from "@/types/connector";
 import type { WorkToolEvent, WorkToolMode } from "@/types/workTool";
+import { DATA_APP_CONNECTORS, DATA_APP_EVENTS } from "./dataApps";
 
 /**
  * Work tools (backend doc 2026-09-30): the user already has Jira, GitHub and
@@ -23,6 +24,7 @@ const mode = (fields: ConnectorField[]) =>
 /** Which mode each one is. Kept off `Connector`, which no other family needs it on. */
 export const WORK_TOOL_MODES: Record<string, WorkToolMode> = {
   slack: "speak", telegram_channel: "speak", jira: "watch", github: "watch", shopify: "watch",
+  ...Object.fromEntries(DATA_APP_CONNECTORS.map((c) => [c.key, "app" as const])),
 };
 
 const token = (label: string, help: string): ConnectorField =>
@@ -98,12 +100,13 @@ export const WORK_TOOL_CONNECTORS: Connector[] = [
   },
 ];
 
-export const WORK_TOOL_KEYS = WORK_TOOL_CONNECTORS.map((c) => c.key);
+/** Work tools and the data apps: everything read from /work-tools. */
+export const WORK_TOOL_KEYS = [...WORK_TOOL_CONNECTORS, ...DATA_APP_CONNECTORS].map((c) => c.key);
 
 /** `speak` posts, `watch` reads. An unknown key reads as `watch`, the stricter of the two. */
 export const modeOf = (key: string): WorkToolMode => WORK_TOOL_MODES[key] ?? "watch";
 
-export const eventsFor = (key: string): WorkToolEvent[] => WATCH_EVENTS[key] ?? [];
+export const eventsFor = (key: string): WorkToolEvent[] => WATCH_EVENTS[key] ?? DATA_APP_EVENTS[key] ?? [];
 
 /**
  * The backend's spelling mapped to our connector key, the way `paymentKey` and
@@ -113,5 +116,6 @@ export const eventsFor = (key: string): WorkToolEvent[] => WATCH_EVENTS[key] ?? 
 export function workToolKey(raw: string): string {
   const flat = raw.trim().toLowerCase().replace(/[^a-z0-9]/g, "");
   if (flat === "telegram" || flat === "telegramchannel") return "telegram_channel";
+  if (flat === "googlesheets" || flat === "googlesheet") return "google_sheets";
   return WORK_TOOL_KEYS.find((key) => key.replace(/[^a-z0-9]/g, "") === flat) ?? raw.trim().toLowerCase();
 }

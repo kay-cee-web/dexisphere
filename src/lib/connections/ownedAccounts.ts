@@ -1,3 +1,4 @@
+import { DATA_APP_TARGETS } from "@/data/connectors/dataApps";
 import { CONNECTORS } from "@/data/connectors";
 import { SIGNS_WITH_KEY } from "@/data/connectors/payments";
 import type { EmailPlatformConnection } from "@/types/emailPlatform";
@@ -77,10 +78,18 @@ export function applyWorkTools(state: State, connections: WorkToolConnection[]) 
       continue;
     }
     const reports = first.mode === "watch" && first.notifyChannel ? `Reports to ${first.notifyChannel}` : "";
+    const unfinished = setupLeft(connector.key, first);
     set(connector.key, {
-      status: first.problem ? "attention" : "connected",
+      status: first.problem || unfinished ? "attention" : "connected",
       recordId: first.id,
-      detail: first.problem || first.account || reports,
+      detail: first.problem || unfinished || first.targetName || first.account || reports,
     });
   }
+}
+
+/** An app that can't work yet: a sheet whose script hasn't said hello, a database or table not picked. */
+function setupLeft(key: string, connection: WorkToolConnection): string {
+  if (key === "google_sheets" && connection.ready === false) return "Add the script to your sheet and run setup.";
+  const target = DATA_APP_TARGETS[key];
+  return target && !connection.targetId ? `Pick the ${target} to use.` : "";
 }

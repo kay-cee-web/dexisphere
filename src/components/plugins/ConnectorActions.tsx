@@ -89,7 +89,7 @@ export function ConnectorActions({ connector, compact = false }: { connector: Co
   if (!connected && !broken) {
     return (
       <Button size="sm" loading={flows.pending === connector.key} onClick={() => flows.connect(connector)}>
-        {mailboxes ? "Add mailbox" : multiple ? "Add sender" : connector.auth === "api_key" && connector.store !== "payments" ? "Add key" : "Connect"}
+        {mailboxes ? "Add mailbox" : multiple ? "Add sender" : connector.auth === "api_key" && connector.store !== "payments" && connector.fields?.length !== 0 ? "Add key" : "Connect"}
       </Button>
     );
   }

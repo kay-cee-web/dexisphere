@@ -5,6 +5,7 @@ import { FlaskConical } from "lucide-react";
 import { toast } from "sonner";
 import { TemplateText } from "@/components/autopilot/flow/TemplateText";
 import { Button } from "@/components/ui/Button";
+import { CopyField } from "@/components/ui/CopyField";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { useAsync } from "@/hooks/useAsync";
 import { extractApiError } from "@/lib/api/errors";
@@ -50,9 +51,19 @@ export function FlowPlan({ automationId }: { automationId: string }) {
     );
   }
 
-  const { summary, steps } = detail.data.automation;
+  const { summary, steps, triggerType, webhookUrl } = detail.data.automation;
   return (
     <div className="grid gap-4">
+      {triggerType === "webhook" && webhookUrl && (
+        <section className="grid gap-1.5">
+          <h4 className="text-xs font-medium text-muted">Starts when another app sends to this URL</h4>
+          <CopyField label="Webhook URL" value={webhookUrl} />
+          <p className="text-xs text-muted">
+            Paste it into Zapier, Make, Typeform, Stripe or any app that sends webhooks. Each JSON field it sends is
+            available to the steps as trigger.field.
+          </p>
+        </section>
+      )}
       {summary.length > 0 && (
         <section className="grid gap-1.5">
           <h4 className="text-xs font-medium text-muted">The plan</h4>

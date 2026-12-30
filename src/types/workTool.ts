@@ -7,7 +7,10 @@ import type { ConnectorField } from "./connector";
  * mixed: `speak` is somewhere the agent posts, `watch` is something it reads and
  * reports back from. Every entry point checks the mode first.
  */
-export type WorkToolMode = "speak" | "watch";
+export type WorkToolMode = "speak" | "watch" | "app";
+
+/** What an app writes into, picked after connecting: a Notion database or an Airtable table. */
+export type WorkToolTarget = { id: string; name: string };
 
 /** One event a watcher can report: `{value: "due_soon", label: "Due soon"}`. */
 export type WorkToolEvent = { value: string; label: string };
@@ -20,6 +23,8 @@ export type WorkToolProvider = {
   help: string;
   /** Watch only: what this one can report. Empty for a speak provider. */
   events: WorkToolEvent[];
+  /** App only: what it writes into, when it has to be picked ("database", "table"). */
+  target: string;
 };
 
 export type WorkToolConnection = {
@@ -46,4 +51,12 @@ export type WorkToolConnection = {
   problem: string;
   /** The channel or site it's pointed at: "#general", "acme.atlassian.net". */
   account: string;
+  /** App only: the picked database or table ("" until one is chosen). */
+  targetId: string;
+  targetName: string;
+  /** Google Sheets only: its script has said hello (null for everything else). */
+  ready: boolean | null;
 };
+
+/** What connecting answers: the next step for an app (a target to pick, a script to paste). */
+export type WorkToolConnected = { message: string; id: string; targets: WorkToolTarget[]; script: string };

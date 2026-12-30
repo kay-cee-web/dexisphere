@@ -1,7 +1,7 @@
 import { eventsFor, modeOf, workToolKey } from "@/data/connectors/workTools";
 import { pickField, toBool, toMaybeNumber, toText } from "@/lib/api/pick";
 import { toFields } from "@/lib/connections/providerFields";
-import type { WorkToolConnection, WorkToolEvent, WorkToolMode, WorkToolProvider } from "@/types/workTool";
+import type { WorkToolConnection, WorkToolEvent, WorkToolMode, WorkToolProvider, WorkToolTarget } from "@/types/workTool";
 
 /**
  * Readers for the /work-tools routes.
@@ -54,10 +54,11 @@ export function toProvider(row: Row, fallbackKey = ""): WorkToolProvider {
   return {
     key,
     name: toText(pickField(row, ["label", "name", "title"])) || key,
-    mode: sentMode === "speak" || sentMode === "watch" ? (sentMode as WorkToolMode) : modeOf(key),
+    mode: isMode(sentMode) ? sentMode : modeOf(key),
     fields: toFields(pickField(row, ["fields", "credentials", "needs"])),
     help: toText(pickField(row, ["help", "instructions", "where"])),
     events: toEvents(pickField(row, ["events", "watch", "can"]), key),
+    target: toText(row.target),
   };
 }
 
@@ -70,14 +71,21 @@ export function toConnection(row: Row): WorkToolConnection {
     id: toText(row.id),
     provider: key,
     // The row's own mode if it carries one — /work-tools/providers does.
-    mode: sentMode === "speak" || sentMode === "watch" ? (sentMode as WorkToolMode) : modeOf(key),
+    mode: isMode(sentMode) ? sentMode : modeOf(key),
     watch: toStrings(pickField(row, ["watch", "events"])),
-    notifyChannel: toText(pickField(row, ["notify_channel", "notify", "notifyChannel", "channel"])),
+    notifyChannel: toStrings(pickField(row, ["notify_channel", "notify", "notifyChannel", "channel"]))[0] ?? "",
     everyMinutes: toMaybeNumber(pickField(row, ["every_minutes", "everyMinutes", "interval"])),
     lastCheckedAt: toText(pickField(row, ["last_checked_at", "last_checked", "checked_at", "last_synced"])),
     // Polling failures never reach the user as a message, by design — the
     // connections screen is where they are supposed to show up.
     problem: problem || (off ? "Stopped. Reconnect to start it again." : ""),
     account: toText(pickField(row, ["account", "name", "label", "site", "shop", "channel_name", "chat_id"])),
+    targetId: toText(row.target_id),
+    targetName: toText(row.target),
+    ready: row.ready === null || row.ready === undefined ? null : toBool(row.ready, false),
   };
 }
+
+const isMode = (value: string): value is WorkToolMode => value === "speak" || value === "watch" || value === "app";
+
+export const toTarget = (row: Row): WorkToolTarget => ({ id: toText(row.id), name: toText(row.name) || toText(row.id) });

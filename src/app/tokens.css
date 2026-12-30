@@ -16,6 +16,8 @@
   --accent-hover: #4848e6;
   --accent-ink: #ffffff;
   --accent-soft: #efeffe;
+  /* Text on a customer's own brand colour (the website chat): white in both themes, since the brand colour doesn't change with them. */
+  --on-brand: #ffffff;
   --teal: #007d6d;
   --teal-soft: #dcf7f2;
   --violet: #8b5cf6;

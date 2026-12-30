@@ -7,49 +7,53 @@ import { isSetUp, type Connections } from "@/types/connector";
 import type { WorkToolEvent } from "@/types/workTool";
 
 /**
- * Where a watcher's reports go: the channels already working, so a pick is
- * always one that can receive.
- *
- * **The values here are guesses.** The backend doc says a watcher with no
- * notify channel is rejected at save time, but it never names the field or what
- * it accepts; `notify_channel` and the four values below are read off its prose
- * ("says so in WhatsApp, Telegram or Slack"). `POST /work-tools` validates only
- * `provider` and `credentials` and tests the credential before anything else
- * (probed 2026-09-30), so the refusal has never been seen. Nothing here blocks
- * a save on that — the backend's own answer settles both the field name and
- * whether the rule is real.
+ * Where a watcher's or an app's updates go (`notify_channel`, backend
+ * 2026-12-30): `owner` is the user's own WhatsApp or Telegram — their briefing
+ * channel, else an agent's linked chat — so it works with no number typed in.
+ * Slack and a Telegram channel are offered once connected. `none` sends
+ * nothing: the connection only starts flows.
  */
-const CHANNELS = [
-  { connector: "whatsapp_chat", value: "whatsapp", label: "WhatsApp" },
-  { connector: "telegram_chat", value: "telegram", label: "Telegram" },
+const OWNER = { value: "owner", label: "Me — my WhatsApp or Telegram" };
+const NONE = { value: "none", label: "Nowhere — only start flows" };
+const SHARED = [
   { connector: "slack", value: "slack", label: "Slack" },
   { connector: "telegram_channel", value: "telegram_channel", label: "Telegram channel" },
 ];
 
-export const notifyChannelsIn = (connections: Connections | null) =>
-  CHANNELS.filter((channel) => isSetUp(connections?.state[channel.connector]));
+export type NotifyChannel = { value: string; label: string };
+
+export const notifyChannelsIn = (connections: Connections | null): NotifyChannel[] => [
+  OWNER,
+  ...SHARED.filter((channel) => isSetUp(connections?.state[channel.connector])),
+  NONE,
+];
+
+/** Watchers tell the owner; apps stay quiet unless asked, since most run flows. */
+export const defaultNotify = (app: boolean) => (app ? NONE.value : OWNER.value);
 
 type Props = {
   idPrefix: string;
   events: WorkToolEvent[];
   watch: string[];
   onWatch: (watch: string[]) => void;
-  channels: ReturnType<typeof notifyChannelsIn>;
+  channels: NotifyChannel[];
   notify: string;
   onNotify: (value: string) => void;
+  /** An app's events start flows; a watcher's are things to hear about. */
+  app?: boolean;
   error?: string;
 };
 
-/** What to report, and where. Watch mode only — a speak connector has neither. */
-export function WorkToolWatchFields({ idPrefix, events, watch, onWatch, channels, notify, onNotify, error }: Props) {
+/** What to watch for, and where to say so. Not for a speak connector, which has neither. */
+export function WorkToolWatchFields({ idPrefix, events, watch, onWatch, channels, notify, onNotify, app, error }: Props) {
   const toggle = (value: string) =>
     onWatch(watch.includes(value) ? watch.filter((v) => v !== value) : [...watch, value]);
 
   return (
     <>
-      {events.length > 0 && (
+      {events.length > 1 && (
         <fieldset className="grid gap-2">
-          <legend className="pb-1 text-sm font-medium">Tell me about</legend>
+          <legend className="pb-1 text-sm font-medium">{app ? "Watch for" : "Tell me about"}</legend>
           {events.map((event) => (
             <Checkbox
               key={event.value}
@@ -61,27 +65,18 @@ export function WorkToolWatchFields({ idPrefix, events, watch, onWatch, channels
           ))}
         </fieldset>
       )}
-
-      {channels.length ? (
-        <Field id={`${idPrefix}-notify`} label="Tell me in" error={error}>
-          <Select id={`${idPrefix}-notify`} value={notify} onChange={(e) => onNotify(e.target.value)}>
-            {channels.map((channel) => (
-              <option key={channel.value} value={channel.value}>{channel.label}</option>
-            ))}
-          </Select>
-        </Field>
-      ) : (
-        // Guidance, not a gate. The backend doc says it rejects a watcher with
-        // nowhere to report, but `notify_channel` isn't in its validation rules
-        // and the credential test runs first, so we've never seen that refusal.
-        // Blocking Save on a rule we can't verify would break a flow that may
-        // work; letting it through costs one clear message from the backend,
-        // which is the authority on its own rule either way.
-        <p className="text-xs text-muted">
-          Nothing is connected to send updates to yet. Connect WhatsApp or Telegram in this agent&apos;s settings, or
-          Slack above, and a watcher can report there.
-        </p>
-      )}
+      <Field
+        id={`${idPrefix}-notify`}
+        label={app ? "Also tell me in" : "Tell me in"}
+        error={error}
+        hint={app ? "Flows that start from it run either way." : undefined}
+      >
+        <Select id={`${idPrefix}-notify`} value={notify} onChange={(e) => onNotify(e.target.value)}>
+          {channels.map((channel) => (
+            <option key={channel.value} value={channel.value}>{channel.label}</option>
+          ))}
+        </Select>
+      </Field>
     </>
   );
 }

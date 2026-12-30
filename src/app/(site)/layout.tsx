@@ -7,7 +7,7 @@ import { Backdrop } from "@/components/ui/Backdrop";
 import { SHARED_OPEN_GRAPH, SHARED_TWITTER, SITE } from "@/lib/seo/site";
 import { structuredData } from "@/lib/seo/structuredData";
 import { THEME_BOOT_SCRIPT } from "@/lib/theme";
-import "./globals.css";
+import "../globals.css";
 
 const geist = Geist({ variable: "--font-geist", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });

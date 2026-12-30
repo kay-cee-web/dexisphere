@@ -100,4 +100,28 @@ export const WORK: Idea[] = [
     platforms: [],
     description: "Every Monday, sum up last week's sends, replies and closed deals in one short report I can read in a minute.",
   },
+  {
+    title: "New sheet row, handled",
+    outcomes: ["Every new row picked up", "A reply or task for each", "Status written back"],
+    platforms: ["google_sheet"],
+    description: "When a new row is added to my Google Sheet, email the person on it, create a follow-up task and mark the row done.",
+  },
+  {
+    title: "Notion request tracker",
+    outcomes: ["New requests noticed", "Owner and due date set", "You told the moment it lands"],
+    platforms: ["notion"],
+    description: "When a new item lands in my Notion requests database, set an owner and a due date and tell me what it is.",
+  },
+  {
+    title: "Appointment confirmation calls",
+    outcomes: ["A call the day before", "Confirmed or moved on the spot", "Fewer no-shows"],
+    platforms: ["phone", "calendar"],
+    description: "The afternoon before each appointment, phone the customer to confirm it, and move it if the time no longer works.",
+  },
+  {
+    title: "Answer my business phone",
+    outcomes: ["Every call picked up", "Questions answered, times booked", "A summary after each call"],
+    platforms: ["phone"],
+    description: "Answer calls to my business number, answer questions from my knowledge, book appointments and send me a summary of each call.",
+  },
 ];

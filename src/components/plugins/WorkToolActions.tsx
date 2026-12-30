@@ -1,32 +1,44 @@
 "use client";
 
 import { Button } from "@/components/ui/Button";
+import { DATA_APP_TARGETS } from "@/data/connectors/dataApps";
 import { modeOf } from "@/data/connectors/workTools";
 import type { Connector } from "@/types/connector";
 import { useConnectorFlows } from "./ConnectorFlows";
 
 /**
- * A connected work tool. A watcher offers "Check now" — the same look as
- * `check_work_tool` in chat, which deliberately doesn't move the cursor, so
- * asking what's on your plate never silences the background watcher for items
- * you haven't dealt with. A speak connector has nothing to check; it posts when
- * an agent tells it to.
+ * A connected work tool or app. A watcher offers "Check now" — the same look as
+ * `check_work_tool` in chat, which deliberately doesn't move the cursor. An app
+ * also offers its own setup: the database or table it uses, or (Google Sheets)
+ * the script again. A sheet pushes its rows by itself, so it has no Check now.
  */
 export function WorkToolActions({ connector }: { connector: Connector }) {
   const flows = useConnectorFlows();
   if (!flows) return null;
-  const broken = flows.connections?.state[connector.key]?.status === "attention";
-  const watching = modeOf(connector.key) === "watch";
+  const state = flows.connections?.state[connector.key];
+  const broken = state?.status === "attention";
+  const mode = modeOf(connector.key);
+  const sheet = connector.key === "google_sheets";
+  const target = DATA_APP_TARGETS[connector.key];
+  const busy = flows.pending === connector.key;
+
+  // An app that needs its setup finished: that's the fix, not a new key.
+  const setupLabel = sheet ? (broken ? "Finish setup" : "Script") : target ? (broken ? `Pick a ${target}` : `Change ${target}`) : "";
 
   return (
     <>
-      {broken ? (
-        <Button size="sm" loading={flows.pending === connector.key} onClick={() => flows.connect(connector)}>
+      {mode === "app" && setupLabel && (
+        <Button size="sm" variant={broken ? "primary" : "secondary"} onClick={() => flows.setUp(connector)}>
+          {setupLabel}
+        </Button>
+      )}
+      {broken && !setupLabel ? (
+        <Button size="sm" loading={busy} onClick={() => flows.connect(connector)}>
           Reconnect
         </Button>
       ) : (
-        watching && (
-          <Button variant="secondary" size="sm" loading={flows.pending === connector.key} onClick={() => flows.check(connector)}>
+        mode !== "speak" && !sheet && !broken && (
+          <Button variant="secondary" size="sm" loading={busy} onClick={() => flows.check(connector)}>
             Check now
           </Button>
         )

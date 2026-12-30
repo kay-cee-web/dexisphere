@@ -8,7 +8,7 @@ import type { ChannelProvider } from "./channel";
  */
 export type ConnectorCategory =
   | "google" | "microsoft" | "mailbox" | "messaging" | "payments" | "sending" | "prospect" | "email_platform"
-  | "work" | "apps" | "planned";
+  | "work" | "data" | "apps" | "planned";
 
 /**
  * oauth     consent popup via the connector's `connect` route

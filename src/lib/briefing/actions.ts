@@ -54,6 +54,7 @@ export function toAction(raw: unknown): BriefingAction | null {
     primary: toBool(row.primary, false),
     sendsDraft: toBool(pickField(row, ["sends_draft", "sendsDraft"]), false),
     asks: toText(row.asks),
+    placeholder: toText(row.placeholder),
     link,
   };
 }

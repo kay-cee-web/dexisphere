@@ -94,6 +94,10 @@ const MENTIONS: [PlatformId, RegExp][] = [
   ["jira", /\bjira\b/i],
   ["github", /\bgithub\b/i],
   ["shopify", /\bshopify\b/i],
+  ["notion", /\bnotion\b/i],
+  ["hubspot", /\bhub\s?spot\b/i],
+  ["airtable", /\bair\s?table\b/i],
+  ["google_sheet", /\bgoogle sheets?\b|\b(?:my|our|the) (?:spread)?sheet\b/i],
   // Handoff v2: offer the Netsprin app that does the work when the talk is about posts or ads,
   // websites or funnels, or building apps.
   // Making or posting, not a passing mention: "their website" or "their Instagram" in a list of customers stays quiet.

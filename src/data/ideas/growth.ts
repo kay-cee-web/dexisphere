@@ -91,4 +91,16 @@ export const GROWTH: Idea[] = [
     platforms: ["slack"],
     description: "Watch my open, reply and conversion rates daily and tell me as soon as one falls out of its usual range.",
   },
+  {
+    title: "Shopify order follow-up",
+    outcomes: ["Thank-you on every order", "Customer saved to your list", "Review asked a week later"],
+    platforms: ["shopify", "email"],
+    description: "When a new Shopify order comes in, thank the customer by email, save them as a customer and ask for a review a week later.",
+  },
+  {
+    title: "Keep HubSpot up to date",
+    outcomes: ["New customers in HubSpot", "Deals created as they open", "Notes after every call"],
+    platforms: ["hubspot"],
+    description: "Whenever I get a new customer, add or update them in HubSpot, open a deal when they book, and log a note after each call.",
+  },
 ];

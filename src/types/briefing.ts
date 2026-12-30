@@ -32,6 +32,8 @@ export type BriefingAction = {
   sendsDraft: boolean;
   /** "instruction": ask for a short instruction first ("make it shorter"). */
   asks: string;
+  /** The one-line box's hint ("Write your reply…"); a rewrite instruction when empty. */
+  placeholder: string;
   /** A path inside this app. */
   link: string;
 };
