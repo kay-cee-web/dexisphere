@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { BellRing, CalendarDays } from "lucide-react";
+import { CalendarDays, CalendarPlus, Settings2 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import type { Column } from "@/components/ui/DataTable";
 import { Pill } from "@/components/ui/Pill";
@@ -12,6 +12,8 @@ import { fetchAppointments } from "@/services/appointments";
 import type { Appointment } from "@/types/records";
 import { StackCell, StatusCell, TextCell } from "./cells";
 import { RecordsView } from "./RecordsView";
+import { CalendarsCell } from "./CalendarsCell";
+import { NewAppointmentModal } from "./NewAppointmentModal";
 import { ReminderSettingsModal } from "./ReminderSettingsModal";
 
 type When = "upcoming" | "past" | "all";
@@ -31,6 +33,7 @@ const columns: Column<Appointment>[] = [
   { key: "duration", header: "Length", numeric: true, wide: true, cell: (a) => <TextCell value={a.durationMinutes && `${a.durationMinutes} min`} /> },
   { key: "attendee", header: "Attendee", cell: (a) => <StackCell primary={a.attendeeName || a.attendeeEmail || "—"} secondary={a.attendeeName && a.attendeeEmail} /> },
   { key: "status", header: "Status", cell: (a) => <StatusCell status={a.status} /> },
+  { key: "calendars", header: "Calendars", wide: true, cell: (a) => <CalendarsCell on={a.calendarsOn} /> },
   {
     key: "reminder",
     header: "Reminder",
@@ -63,6 +66,7 @@ export function AppointmentsView() {
   );
   const [when, setWhen] = useState<When>("upcoming");
   const [reminders, setReminders] = useState(false);
+  const [adding, setAdding] = useState(false);
   const data = state.data ? inWindow(state.data.rows, when, state.data.loadedAt) : null;
 
   return (
@@ -85,8 +89,10 @@ export function AppointmentsView() {
               { value: "all", label: "All" },
             ]}
           />
-          <Button variant="secondary" size="sm" icon={<BellRing className="size-3.5" />} onClick={() => setReminders(true)}>Reminders</Button>
+          <Button variant="secondary" size="sm" icon={<Settings2 className="size-3.5" />} onClick={() => setReminders(true)}>Settings</Button>
+          <Button size="sm" icon={<CalendarPlus className="size-3.5" />} onClick={() => setAdding(true)}>New appointment</Button>
           {reminders && <ReminderSettingsModal onClose={() => setReminders(false)} />}
+          {adding && <NewAppointmentModal onClose={() => setAdding(false)} onBooked={state.reload} />}
         </div>
       }
       empty={{

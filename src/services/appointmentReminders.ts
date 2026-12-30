@@ -10,9 +10,12 @@ import type { ReminderConfig, ReminderSettings } from "@/types/reminders";
  */
 type Row = Record<string, unknown>;
 
+const list = (v: unknown) => (Array.isArray(v) ? v.map(toText).filter(Boolean) : []);
+
 const toConfig = (d: Row): ReminderConfig => {
   const s = (d.settings ?? {}) as Row;
   const defaults = (d.defaults ?? {}) as Row;
+  const calendars = (d.calendars ?? {}) as Row;
   return {
     settings: {
       enabled: toBool(s.enabled, true),
@@ -21,11 +24,13 @@ const toConfig = (d: Row): ReminderConfig => {
       email: toBool(s.email, true),
       businessName: toText(s.business_name),
       message: toText(s.message),
+      calendars: list(calendars.default),
     },
     hours: (Array.isArray(d.hours) ? d.hours : [2, 24, 48]).map(toNumber).filter(Boolean),
     defaults: { businessName: toText(defaults.business_name), message: toText(defaults.message) },
     smsFrom: toText(d.sms_from),
     sent30d: toNumber(d.sent_30d),
+    connectedCalendars: list(calendars.connected),
   };
 };
 
@@ -37,7 +42,7 @@ export async function fetchReminders(): Promise<ReminderConfig> {
 
 export async function saveReminders(s: ReminderSettings): Promise<ReminderConfig> {
   const { data } = await api.put("/appointment-reminders", {
-    enabled: s.enabled, hours: s.hours, sms: s.sms, email: s.email, business_name: s.businessName, message: s.message,
+    enabled: s.enabled, hours: s.hours, sms: s.sms, email: s.email, business_name: s.businessName, message: s.message, calendars: s.calendars,
   });
   assertEnvelope(data, "Could not save the reminder settings");
   return toConfig(data);

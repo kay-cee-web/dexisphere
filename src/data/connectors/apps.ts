@@ -32,8 +32,8 @@ export const APP_CONNECTORS: Connector[] = [
     description: "Build and change websites, mobile apps and sales funnels.",
   },
   {
-    ...app("ebunode"), name: "Ebunode", Icon: AppWindow,
-    description: "Build, change and publish apps, software and games.",
+    ...app("ebunode"), name: "Ebunode", Icon: AppWindow, logo: "ebunode",
+    description: "Build apps and software, and keep bookings on its Calendar.",
   },
   {
     key: "custom_api", name: "Any API", category: "apps", auth: "custom_api", Icon: Plug,

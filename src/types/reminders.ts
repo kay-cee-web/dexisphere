@@ -9,6 +9,8 @@ export type ReminderSettings = {
   businessName: string;
   /** Empty = the default wording. */
   message: string;
+  /** The calendars a booking goes on unless ticked otherwise. */
+  calendars: string[];
 };
 
 export type ReminderConfig = {
@@ -19,4 +21,6 @@ export type ReminderConfig = {
   smsFrom: string;
   /** Reminders sent in the last 30 days. */
   sent30d: number;
+  /** The calendars the workspace has connected (google, outlook, ebunode). */
+  connectedCalendars: string[];
 };

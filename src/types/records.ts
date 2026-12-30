@@ -66,6 +66,9 @@ export type Appointment = {
   /** When the reminder went out, and why part of it couldn't. */
   reminderSentAt: string | null;
   reminderError: string;
+  /** The calendars it should be on (google, outlook, ebunode), and the ones it is on now. */
+  calendars: string[];
+  calendarsOn: string[];
 };
 
 export type EmailCampaign = {

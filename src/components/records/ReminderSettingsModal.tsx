@@ -10,6 +10,7 @@ import { Select } from "@/components/ui/Select";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { SwitchField } from "@/components/ui/SwitchField";
 import { Textarea } from "@/components/ui/Textarea";
+import { CalendarPicker } from "./CalendarPicker";
 import { useAsync } from "@/hooks/useAsync";
 import { extractApiError } from "@/lib/api/errors";
 import { fetchReminders, saveReminders } from "@/services/appointmentReminders";
@@ -21,7 +22,7 @@ const HOUR_LABELS: Record<number, string> = { 2: "2 hours before", 24: "1 day be
 export function ReminderSettingsModal({ onClose }: { onClose: () => void }) {
   const remote = useAsync(fetchReminders, [], "Could not load the reminder settings");
   return (
-    <Modal open onClose={onClose} title="Appointment reminders" description="Fewer no-shows: everyone booked gets a reminder before their appointment.">
+    <Modal open onClose={onClose} title="Appointment settings" description="Where bookings go, and the reminder everyone booked gets before their appointment.">
       {remote.data ? <ReminderForm config={remote.data} onClose={onClose} /> : remote.status === "error" ? <Alert>{remote.error}</Alert> : <Skeleton className="h-80" />}
     </Modal>
   );
@@ -38,7 +39,7 @@ function ReminderForm({ config, onClose }: { config: ReminderConfig; onClose: ()
     setError("");
     try {
       await saveReminders(s);
-      toast.success("Reminders saved.");
+      toast.success("Appointment settings saved.");
       onClose();
     } catch (err) {
       const message = extractApiError(err, "Could not save the reminder settings");
@@ -52,6 +53,11 @@ function ReminderForm({ config, onClose }: { config: ReminderConfig; onClose: ()
   return (
     <div className="grid gap-5">
       {error && <Alert>{error}</Alert>}
+      <div className="grid gap-2 border-b border-line pb-5">
+        <p className="text-sm font-medium text-ink">Put bookings on</p>
+        <p className="text-xs text-muted">The calendars ticked on every new booking, including the ones your agents make on calls, website chat and chat. You can change them on each booking.</p>
+        <CalendarPicker id="rm-cal" connected={config.connectedCalendars} value={s.calendars} onChange={(v) => set("calendars", v)} />
+      </div>
       <SwitchField id="rm-on" label="Send reminders" hint={`${config.sent30d} sent in the last 30 days.`} checked={s.enabled} onChange={(v) => set("enabled", v)} />
       {s.enabled && (
         <>

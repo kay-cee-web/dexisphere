@@ -28,6 +28,8 @@ export function normalizeAppointment(row: Row): Appointment {
     createdAt: textOrNull(row.created_at),
     reminderSentAt: textOrNull(row.reminder_sent_at),
     reminderError: toText(row.reminder_error),
+    calendars: (Array.isArray(row.calendars) ? row.calendars : []).map(toText).filter(Boolean),
+    calendarsOn: (Array.isArray(row.calendars_on) ? row.calendars_on : []).map(toText).filter(Boolean),
   };
 }
 
