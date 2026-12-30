@@ -8,7 +8,9 @@ export const metadata: Metadata = pageMetadata({
   path: "/notes",
 });
 
-export default function NotesPage() {
+export default async function NotesPage({ searchParams }: PageProps<"/notes">) {
+  // ?note= opens one note, e.g. a meeting's write-up linked from Records › Appointments.
+  const { note } = await searchParams;
   return (
     <div className="h-full overflow-y-auto">
       <div className="mx-auto grid w-full max-w-400 gap-8 px-4 pb-20 pt-10 sm:px-8 xl:px-14">
@@ -20,7 +22,7 @@ export default function NotesPage() {
             </p>
           </div>
 
-          <NotesView />
+          <NotesView openId={typeof note === "string" ? note : undefined} />
         </div>
       </div>
     </div>

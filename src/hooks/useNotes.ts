@@ -27,9 +27,9 @@ const blankNote = (): Note => ({
  * editor waits for the second one (`opening`) rather than mounting on a bodyless
  * row, which would seed it empty and then autosave that over the real note.
  */
-export function useNotes() {
+export function useNotes(initialId?: string) {
   const list = useAsync(fetchNotes, [], "Could not load your notes");
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(initialId ?? null);
   const [draft, setDraft] = useState<Note | null>(null);
   // The editor's `key`. It moves only when a different note is opened — never
   // when a draft is saved — so a note isn't remounted, and the caret lost, the

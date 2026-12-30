@@ -23,13 +23,19 @@ export function normalizeAppointment(row: Row): Appointment {
     status: toText(row.status),
     attendeeName: toText(attendee.name) || toText(row.attendee_name),
     attendeeEmail: toText(attendee.email) || toText(row.attendee_email),
-    location: toText(row.location) || toText(row.meeting_url),
+    location: toText(row.location),
     fromBookingPage: toText(row.source) === "booking_page",
     createdAt: textOrNull(row.created_at),
     reminderSentAt: textOrNull(row.reminder_sent_at),
     reminderError: toText(row.reminder_error),
     calendars: (Array.isArray(row.calendars) ? row.calendars : []).map(toText).filter(Boolean),
     calendarsOn: (Array.isArray(row.calendars_on) ? row.calendars_on : []).map(toText).filter(Boolean),
+    meetingPlatform: toText(row.meeting_platform),
+    meetingUrl: toText(row.meeting_url),
+    notetaker: row.notetaker === true || row.notetaker === 1 || row.notetaker === "1",
+    meeting: row.meeting && typeof row.meeting === "object"
+      ? { status: toText((row.meeting as Row).status), noteId: toText((row.meeting as Row).note_id) }
+      : null,
   };
 }
 

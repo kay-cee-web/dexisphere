@@ -13,6 +13,7 @@ import type { Appointment } from "@/types/records";
 import { StackCell, StatusCell, TextCell } from "./cells";
 import { RecordsView } from "./RecordsView";
 import { CalendarsCell } from "./CalendarsCell";
+import { CallCell } from "./CallCell";
 import { NewAppointmentModal } from "./NewAppointmentModal";
 import { ReminderSettingsModal } from "./ReminderSettingsModal";
 
@@ -33,6 +34,7 @@ const columns: Column<Appointment>[] = [
   { key: "duration", header: "Length", numeric: true, wide: true, cell: (a) => <TextCell value={a.durationMinutes && `${a.durationMinutes} min`} /> },
   { key: "attendee", header: "Attendee", cell: (a) => <StackCell primary={a.attendeeName || a.attendeeEmail || "—"} secondary={a.attendeeName && a.attendeeEmail} /> },
   { key: "status", header: "Status", cell: (a) => <StatusCell status={a.status} /> },
+  { key: "call", header: "Call", wide: true, cell: (a) => <CallCell platform={a.meetingPlatform} url={a.meetingUrl} notetaker={a.notetaker} meeting={a.meeting} /> },
   { key: "calendars", header: "Calendars", wide: true, cell: (a) => <CalendarsCell on={a.calendarsOn} /> },
   {
     key: "reminder",

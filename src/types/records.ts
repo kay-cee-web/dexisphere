@@ -69,6 +69,12 @@ export type Appointment = {
   /** The calendars it should be on (google, outlook, ebunode), and the ones it is on now. */
   calendars: string[];
   calendarsOn: string[];
+  /** The call: zoom, google_meet, teams, ebunode or "", its link, and whether Ebunode's note taker joins. */
+  meetingPlatform: string;
+  meetingUrl: string;
+  notetaker: boolean;
+  /** The call's notes record once one exists: its status and the note it wrote. */
+  meeting: { status: string; noteId: string } | null;
 };
 
 export type EmailCampaign = {

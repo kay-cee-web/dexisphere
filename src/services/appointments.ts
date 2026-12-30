@@ -33,6 +33,10 @@ export type NewAppointment = {
   calendars: string[];
   /** Book over a clash the user has been told about. */
   allowOverlap?: boolean;
+  /** The call: zoom, google_meet, teams, ebunode or "" for none, its link, and Ebunode's note taker. */
+  meetingPlatform?: string;
+  meetingUrl?: string;
+  notetaker?: boolean;
 };
 
 /**
@@ -44,6 +48,7 @@ export async function createAppointment(a: NewAppointment): Promise<{ ok: true }
     title: a.title, start_at: a.startAt, duration_minutes: a.durationMinutes, timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
     attendee_name: a.attendeeName || null, attendee_email: a.attendeeEmail || null, attendee_phone: a.attendeePhone || null,
     location: a.location || null, description: a.description || null, calendars: a.calendars, allow_overlap: a.allowOverlap ?? false,
+    meeting_platform: a.meetingPlatform || null, meeting_url: a.meetingUrl || null, notetaker: a.notetaker ?? false,
   };
   try {
     const { data } = await api.post("/appointments", payload);

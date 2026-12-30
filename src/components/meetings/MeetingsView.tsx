@@ -27,7 +27,6 @@ export function MeetingsView({ notesHref }: { notesHref: string }) {
   const [toCancel, setToCancel] = useState<Meeting | null>(null);
 
   const meetings = data?.meetings ?? [];
-  const allowance = data?.allowance;
 
   const cancel = async () => {
     if (!toCancel) return false;
@@ -59,7 +58,6 @@ export function MeetingsView({ notesHref }: { notesHref: string }) {
       </WorkspaceConnectorFlows>
 
       <MeetingActions
-        allowance={allowance}
         refreshing={refreshing}
         onSend={() => setSending(true)}
         onCover={() => setCovering(true)}
@@ -121,7 +119,7 @@ export function MeetingsView({ notesHref }: { notesHref: string }) {
       {covering && (
         <ConfirmModal
           title="Cover your upcoming meetings?"
-          description="The notetaker joins everything already on your calendar, and everyone on those calls will see it. Recording time is billed once the free monthly minutes run out."
+          description="Ebunode's note taker joins every upcoming appointment that has a video link, and everyone on those calls will see it. Minutes come from your Ebunode plan."
           confirmLabel="Book them"
           tone="primary"
           onConfirm={cover}

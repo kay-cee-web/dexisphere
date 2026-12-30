@@ -2,29 +2,24 @@
 
 import { CalendarCheck, RefreshCw, Video } from "lucide-react";
 import { Button } from "@/components/ui/Button";
-import type { MeetingAllowance } from "@/types/meeting";
 
 /**
- * The two ways to send the notetaker, with what it will cost beside them.
+ * The two ways to send Ebunode's note taker, with where its minutes come from beside them.
  *
  * Both open a confirm rather than acting: this is the click that puts a named
  * bot in front of whoever is on the call, and spends recorded minutes.
  */
 export function MeetingActions({
-  allowance,
   refreshing,
   onSend,
   onCover,
   onRefresh,
 }: {
-  allowance: MeetingAllowance | undefined;
   refreshing: boolean;
   onSend: () => void;
   onCover: () => void;
   onRefresh: () => void;
 }) {
-  const left = allowance?.freeMinutesLeft;
-
   return (
     <div className="flex flex-wrap items-center gap-2">
       <Button icon={<Video className="size-4" />} onClick={onSend}>
@@ -35,14 +30,7 @@ export function MeetingActions({
         Cover my upcoming meetings
       </Button>
 
-      {/* The one number that says whether the next call is free. Shown only when sent. */}
-      {typeof left === "number" && (
-        <span className="text-xs text-muted">
-          {allowance?.freeMinutesTotal
-            ? `${left} of ${allowance.freeMinutesTotal} free minutes left this month`
-            : `${left} free minutes left this month`}
-        </span>
-      )}
+      <span className="text-xs text-muted">Ebunode&apos;s note taker · minutes come from your Ebunode plan</span>
 
       {/* Polling covers a live call; this is for a bot booked further out, which is left alone. */}
       <Button

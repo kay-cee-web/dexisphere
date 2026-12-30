@@ -70,7 +70,7 @@ export function SendNotetakerModal({
       open={open}
       onClose={close}
       title="Send the notetaker"
-      description="Paste the Zoom, Google Meet or Teams link and the bot will join, record and write the meeting up."
+      description="Paste the Zoom, Google Meet or Teams link and Ebunode's note taker will join and write the meeting up."
       footer={
         <>
           <Button variant="ghost" onClick={close} disabled={busy}>
@@ -113,13 +113,13 @@ export function SendNotetakerModal({
 
         <div className="grid gap-1.5 rounded-xl border border-line bg-raised/40 p-3 text-xs text-muted">
           <p>
-            <span className="font-medium text-ink">Everyone will see it.</span> The bot joins as &ldquo;Dexisphere
-            Notetaker&rdquo; and announces itself. Make sure the people on the call are happy to be recorded — in some
-            places everyone has to agree, not just you.
+            <span className="font-medium text-ink">Everyone will see it.</span> Ebunode&apos;s note taker joins as a
+            named participant. Make sure the people on the call are happy to be recorded — in some places everyone has
+            to agree, not just you.
           </p>
           <p>
-            <span className="font-medium text-ink">Recording time is billed.</span> The first 300 minutes each month
-            are free; after that it costs tokens per recorded hour, charged on the call&apos;s real length.
+            <span className="font-medium text-ink">Minutes come from your Ebunode plan.</span> Ebunode needs to be
+            connected in Plugins. The notes land in Notes and your action items in Tasks.
           </p>
         </div>
       </form>

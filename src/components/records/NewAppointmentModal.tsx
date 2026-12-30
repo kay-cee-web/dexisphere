@@ -14,6 +14,7 @@ import { extractApiError } from "@/lib/api/errors";
 import { fetchReminders } from "@/services/appointmentReminders";
 import { createAppointment, type NewAppointment } from "@/services/appointments";
 import { CalendarPicker } from "./CalendarPicker";
+import { MeetingFields, type MeetingChoice } from "./MeetingFields";
 
 const LENGTHS = [15, 30, 45, 60, 90, 120];
 
@@ -37,6 +38,7 @@ type FormProps = { connected: string[]; defaults: string[]; onClose: () => void;
 function AppointmentForm({ connected, defaults, onClose, onBooked }: FormProps) {
   const [f, setF] = useState({ title: "", when: "", length: 30, name: "", email: "", phone: "", location: "", notes: "" });
   const [calendars, setCalendars] = useState<string[]>(defaults.filter((c) => connected.includes(c)));
+  const [call, setCall] = useState<MeetingChoice>({ platform: "", url: "", notetaker: false });
   const [clash, setClash] = useState("");
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
@@ -49,6 +51,7 @@ function AppointmentForm({ connected, defaults, onClose, onBooked }: FormProps) 
     const input: NewAppointment = {
       title: f.title.trim(), startAt: toIso(f.when), durationMinutes: f.length, attendeeName: f.name.trim(), attendeeEmail: f.email.trim(),
       attendeePhone: f.phone.trim(), location: f.location.trim(), description: f.notes.trim(), calendars, allowOverlap,
+      meetingPlatform: call.platform, meetingUrl: call.url.trim(), notetaker: call.notetaker,
     };
     try {
       const out = await createAppointment(input);
@@ -84,7 +87,8 @@ function AppointmentForm({ connected, defaults, onClose, onBooked }: FormProps) 
         <TextField id="na-email" label="Email" type="email" placeholder="jenna@example.com" value={f.email} onChange={(e) => set("email", e.target.value)} />
         <TextField id="na-phone" label="Phone" inputMode="tel" placeholder="+15125550148" value={f.phone} onChange={(e) => set("phone", e.target.value)} />
       </div>
-      <TextField id="na-where" label="Where" placeholder="1204 Elm St, Austin, or a Zoom link" value={f.location} onChange={(e) => set("location", e.target.value)} />
+      <MeetingFields value={call} onChange={(c) => { setCall(c); setError(""); }} ebunode={connected.includes("ebunode")} googleTicked={calendars.includes("google")} />
+      {!call.platform && <TextField id="na-where" label="Where" placeholder="1204 Elm St, Austin" value={f.location} onChange={(e) => set("location", e.target.value)} />}
       <div className="grid gap-1.5">
         <label htmlFor="na-notes" className="text-sm font-medium text-ink">Notes</label>
         <Textarea id="na-notes" rows={2} value={f.notes} onChange={(e) => set("notes", e.target.value)} />

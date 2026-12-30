@@ -12,8 +12,8 @@ import type { Note } from "@/types/note";
 import { NoteEditor } from "./NoteEditor";
 import { NoteList } from "./NoteList";
 
-export function NotesView() {
-  const notes = useNotes();
+export function NotesView({ openId }: { openId?: string }) {
+  const notes = useNotes(openId);
   const [toDelete, setToDelete] = useState<Note | null>(null);
 
   if (notes.status === "error") {
