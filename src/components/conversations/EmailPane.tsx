@@ -4,13 +4,14 @@ import { useEffect, useRef, type ReactNode } from "react";
 import Link from "next/link";
 import { Settings2, UserRound } from "lucide-react";
 import { Pill } from "@/components/ui/Pill";
-import { Skeleton } from "@/components/ui/Skeleton";
 import { customerHref } from "@/data/conversations";
 import { inboxSetupHref } from "@/data/inbox";
 import { useEmailThread } from "@/hooks/useEmailThread";
 import { ChannelAvatar } from "./ChannelAvatar";
 import { EmailDraft } from "./EmailDraft";
 import { EmailMessage } from "./EmailMessage";
+import { PaneSkeleton } from "./PaneSkeleton";
+import { ReachActions } from "./reach/ReachActions";
 
 const MODE_WORDS = { draft: "Drafts for your approval", auto: "Answers on its own", custom: "Per category" } as const;
 const STATUS = {
@@ -23,10 +24,10 @@ const STATUS = {
   failed: { label: "Couldn't be sorted", tone: "bad" },
 } as const;
 
-type Props = { emailId: string; onChanged: () => void; back?: ReactNode };
+type Props = { emailId: string; onChanged: () => void; onOpen?: (rowId: string) => void; back?: ReactNode };
 
 /** One email in the reading pane: who, the earlier emails from them, this one, and the reply waiting for approval. */
-export function EmailPane({ emailId, onChanged, back }: Props) {
+export function EmailPane({ emailId, onChanged, onOpen, back }: Props) {
   const state = useEmailThread(emailId, onChanged);
   const data = state.thread.data;
   const scroller = useRef<HTMLDivElement>(null);
@@ -41,10 +42,10 @@ export function EmailPane({ emailId, onChanged, back }: Props) {
   }, [emailId, loaded]);
 
   if (!data) {
-    return state.thread.status === "error" ? <p className="p-6 text-sm text-bad">{state.thread.error}</p> : <div className="grid gap-4 p-6"><Skeleton className="h-12" /><Skeleton className="h-80" /></div>;
+    return state.thread.status === "error" ? <p className="p-6 text-sm text-bad">{state.thread.error}</p> : <PaneSkeleton kind="email" />;
   }
 
-  const { email, earlier, mailbox } = data;
+  const { email, earlier, mailbox, contact } = data;
   const name = email.fromName || email.fromEmail;
   const status = STATUS[email.status];
   const answered = email.status === "sent" || email.status === "auto_sent";
@@ -61,6 +62,7 @@ export function EmailPane({ emailId, onChanged, back }: Props) {
           </div>
           <div className="hidden items-center gap-2 sm:flex">
             <Pill tone={status.tone} dot>{status.label}</Pill>
+            <ReachActions contact={contact} onOpened={onOpen} />
             {email.leadId && (
               <Link href={customerHref(email.leadId)} className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-line px-3 text-xs text-ink hover:border-faint">
                 <UserRound className="size-3.5" aria-hidden />
@@ -70,7 +72,7 @@ export function EmailPane({ emailId, onChanged, back }: Props) {
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2 text-xs text-muted">
-          <span className="sm:hidden"><Pill tone={status.tone} dot>{status.label}</Pill></span>
+          <span className="flex items-center gap-2 sm:hidden"><Pill tone={status.tone} dot>{status.label}</Pill><ReachActions contact={contact} onOpened={onOpen} /></span>
           {email.categoryLabel && <Pill tone="neutral">{email.categoryLabel}</Pill>}
           {email.priority === "high" && <Pill tone="bad">Urgent</Pill>}
           {email.summary && <span className="min-w-0 flex-1 truncate">{email.summary}</span>}

@@ -3,10 +3,13 @@
 import { CornerDownRight } from "lucide-react";
 import { formatDateTime } from "@/lib/format";
 import type { EmailRow } from "@/types/conversations";
+import { EmailHtml } from "./EmailHtml";
+import { EmailText } from "./EmailText";
 
 /**
  * One email as it arrived, and — when it was answered — the reply that went
- * out, indented under it. Bodies are plain text; nothing in them is run.
+ * out, indented under it. An HTML email shows as sent, in a sandboxed frame
+ * that runs nothing; a plain one as text with its links shortened.
  */
 export function EmailMessage({ email, open = true }: { email: EmailRow; open?: boolean }) {
   const replied = (email.status === "sent" || email.status === "auto_sent") && email.draftBody;
@@ -22,7 +25,7 @@ export function EmailMessage({ email, open = true }: { email: EmailRow; open?: b
           <p className="text-xs text-muted">
             From {email.fromName ? `${email.fromName} ` : ""}&lt;{email.fromEmail}&gt;{email.replyTo && email.replyTo !== email.fromEmail ? ` · reply to ${email.replyTo}` : ""}
           </p>
-          <p className="whitespace-pre-line break-words text-sm leading-relaxed text-ink">{email.body || email.preview}</p>
+          {email.html ? <EmailHtml html={email.html} title={email.subject} /> : <EmailText text={email.body || email.preview} />}
         </div>
       </details>
       {replied && (

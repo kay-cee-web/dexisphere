@@ -1,11 +1,12 @@
 import { api } from "@/lib/api/client";
 import { assertEnvelope } from "@/lib/api/errors";
 import { toText } from "@/lib/api/pick";
+import { senderIds } from "@/lib/campaigns/sender";
 import { toHistory, toInboxPage } from "@/lib/conversations/normalize";
-import { normalizeChat } from "@/lib/websiteChat/normalize";
+import { toReachOptions } from "@/lib/conversations/reach";
 import { INBOX_PAGE } from "@/data/conversations";
-import type { CustomerHistory, InboxPage, InboxTab } from "@/types/conversations";
-import type { VisitorChat } from "@/types/websiteChat";
+import type { SenderValue } from "@/types/campaigns";
+import type { CustomerHistory, InboxPage, InboxTab, ReachKind, ReachOptions } from "@/types/conversations";
 
 /**
  * The inbox and customer history (backend 2026-12-31). A conversation itself
@@ -35,16 +36,37 @@ export async function fetchCustomerHistory(leadId: string): Promise<CustomerHist
   return toHistory(data);
 }
 
-/** A text or WhatsApp to a customer from one of the workspace's phone lines; it opens (or continues) their thread. */
-export async function messageCustomer(
-  leadId: string,
-  input: { text: string; channel: "sms" | "whatsapp"; lineId?: string },
-): Promise<{ message: string; chat: VisitorChat }> {
-  const { data } = await api.post(`/leads/${encodeURIComponent(leadId)}/message`, {
-    text: input.text,
-    channel: input.channel,
+export async function fetchReachOptions(): Promise<ReachOptions> {
+  const { data } = await api.get("/conversations/reach");
+  assertEnvelope(data, "Could not check what you can call, text or email from");
+  return toReachOptions(data);
+}
+
+export type ReachInput = {
+  kind: ReachKind;
+  to: string;
+  name?: string;
+  leadId?: string;
+  lineId?: string;
+  purpose?: string;
+  text?: string;
+  subject?: string;
+  sender?: SenderValue;
+};
+
+/** Reach anyone from the inbox. A call or a thread comes back so the inbox can open it. */
+export async function reach(input: ReachInput): Promise<{ message: string; chatId: string; callId: string }> {
+  const { data } = await api.post("/conversations/reach", {
+    kind: input.kind,
+    to: input.to.trim(),
+    name: input.name?.trim() || undefined,
+    lead_id: input.leadId ? Number(input.leadId) : undefined,
     line_id: input.lineId ? Number(input.lineId) : undefined,
+    purpose: input.kind === "call" ? input.purpose?.trim() : undefined,
+    text: input.kind === "call" ? undefined : input.text?.trim(),
+    subject: input.kind === "email" ? input.subject?.trim() : undefined,
+    ...(input.kind === "email" && input.sender ? senderIds(input.sender) : {}),
   });
-  assertEnvelope(data, "Could not send it");
-  return { message: toText(data?.message) || "Sent.", chat: normalizeChat(data?.chat) };
+  assertEnvelope(data, "Could not do that");
+  return { message: toText(data?.message) || "Done.", chatId: toText(data?.chat?.id), callId: toText(data?.call?.id) };
 }

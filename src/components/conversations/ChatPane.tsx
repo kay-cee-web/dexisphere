@@ -6,16 +6,17 @@ import { Bot, Globe, Mail, Phone, Trash2, UserRound } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { ConfirmModal } from "@/components/ui/ConfirmModal";
 import { Pill } from "@/components/ui/Pill";
-import { Skeleton } from "@/components/ui/Skeleton";
 import { ChatTranscript } from "@/components/websiteChat/ChatTranscript";
 import { CHANNEL_LOOK, customerHref } from "@/data/conversations";
 import { STATUS_LOOK } from "@/data/websiteChat";
 import { useChatThread } from "@/hooks/useChatThread";
 import { visitorOf } from "@/lib/websiteChat/normalize";
 import { ChannelAvatar } from "./ChannelAvatar";
+import { PaneSkeleton } from "./PaneSkeleton";
+import { ReachActions } from "./reach/ReachActions";
 import { ReplyBox } from "./ReplyBox";
 
-type Props = { chatId: string; onChanged: () => void; onClosed: () => void; back?: React.ReactNode };
+type Props = { chatId: string; onChanged: () => void; onClosed: () => void; onOpen?: (rowId: string) => void; back?: React.ReactNode };
 
 /**
  * One conversation in the reading pane, whatever its channel: who it's with,
@@ -23,18 +24,19 @@ type Props = { chatId: string; onChanged: () => void; onClosed: () => void; back
  * reply. Replying takes the conversation over; the agent stays quiet until
  * handed back.
  */
-export function ChatPane({ chatId, onChanged, onClosed, back }: Props) {
+export function ChatPane({ chatId, onChanged, onClosed, onOpen, back }: Props) {
   const { thread, sending, reply, act, remove } = useChatThread(chatId, onChanged);
   const [confirm, setConfirm] = useState(false);
   const chat = thread.data?.chat;
 
   if (!chat) {
-    return thread.status === "error" ? <p className="p-6 text-sm text-bad">{thread.error}</p> : <div className="grid gap-4 p-6"><Skeleton className="h-12" /><Skeleton className="h-80" /></div>;
+    return thread.status === "error" ? <p className="p-6 text-sm text-bad">{thread.error}</p> : <PaneSkeleton kind="chat" />;
   }
 
   const look = CHANNEL_LOOK[chat.channel];
   const status = STATUS_LOOK[chat.status];
   const name = visitorOf(chat);
+  const contact = { name: chat.visitorName || "", phone: chat.contact || "", email: chat.visitorEmail || "", leadId: chat.leadId || "" };
   const historyLink = chat.leadId && (
     <Link href={customerHref(chat.leadId)} className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-line px-3 text-xs text-ink hover:border-faint">
       <UserRound className="size-3.5" aria-hidden />
@@ -57,6 +59,7 @@ export function ChatPane({ chatId, onChanged, onClosed, back }: Props) {
           </div>
           <div className="hidden items-center gap-2 sm:flex">
             <Pill tone={status.tone} dot>{status.label}</Pill>
+            <ReachActions contact={contact} onOpened={onOpen} />
             {historyLink}
           </div>
         </div>
@@ -65,7 +68,7 @@ export function ChatPane({ chatId, onChanged, onClosed, back }: Props) {
           {chat.contact && <span className="inline-flex items-center gap-1 font-mono"><Phone className="size-3.5" aria-hidden />{chat.contact}</span>}
           {chat.visitorEmail && <span className="inline-flex min-w-0 items-center gap-1"><Mail className="size-3.5 shrink-0" aria-hidden /><span className="truncate">{chat.visitorEmail}</span></span>}
           {chat.site && <span className="inline-flex items-center gap-1"><Globe className="size-3.5" aria-hidden />{chat.site}</span>}
-          <span className="sm:hidden">{historyLink}</span>
+          <span className="flex items-center gap-2 sm:hidden"><ReachActions contact={contact} onOpened={onOpen} />{historyLink}</span>
         </div>
       </header>
 

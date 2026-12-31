@@ -53,6 +53,7 @@
   --color-sky: var(--sky);
   --color-night: var(--night);
   --color-night-ink: var(--night-ink);
+  --color-paper: var(--paper);
   --color-logo-anthropic: var(--logo-anthropic);
   --color-logo-gemini: var(--logo-gemini);
   --color-logo-google-blue: var(--logo-google-blue);
@@ -116,6 +117,27 @@
 @keyframes trace {
   from { transform: translateX(-100%); }
   to { transform: translateX(260%); }
+}
+
+/* A loading block: a soft band of light sweeps across it (Skeleton). */
+.shimmer {
+  position: relative;
+  overflow: hidden;
+}
+.shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, var(--shimmer), transparent);
+  animation: shimmer 1.5s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .shimmer::after { animation: none; }
+}
+
+@keyframes shimmer {
+  to { transform: translateX(100%); }
 }
 
 @keyframes fade-in {

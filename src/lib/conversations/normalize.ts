@@ -71,7 +71,7 @@ const toEvent = (raw: unknown, i: number): HistoryEvent => {
   };
 };
 
-const toLine = (raw: unknown): SendLine => {
+export const toLine = (raw: unknown): SendLine => {
   const r = rowOf(raw);
   return { id: toText(r.id), number: toText(r.number), agentId: toText(r.agent_id), sms: toBool(r.sms, false), whatsapp: toBool(r.whatsapp, false) };
 };

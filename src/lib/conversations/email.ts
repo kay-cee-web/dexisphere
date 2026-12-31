@@ -33,6 +33,7 @@ export function toEmailRow(raw: unknown): EmailRow {
     replyTo: toText(r.reply_to),
     draftSubject: toText(r.draft_subject),
     draftBody: toText(r.draft_body),
+    html: toText(r.html),
     at: iso(r.at),
   };
 }
@@ -40,9 +41,17 @@ export function toEmailRow(raw: unknown): EmailRow {
 export function toEmailThread(data: unknown): EmailThread {
   const d = rowOf(data);
   const m = d.mailbox ? rowOf(d.mailbox) : null;
+  const c = rowOf(d.contact);
   const mode = m?.reply_mode;
+  const email = toEmailRow(d.email);
   return {
-    email: toEmailRow(d.email),
+    contact: {
+      name: toText(c.name) || email.fromName,
+      email: toText(c.email) || email.replyTo || email.fromEmail,
+      phone: toText(c.phone),
+      leadId: toText(c.lead_id) || email.leadId,
+    },
+    email,
     earlier: listOf(d.earlier).map(toEmailRow),
     mailbox: m
       ? {

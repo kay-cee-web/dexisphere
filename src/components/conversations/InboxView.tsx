@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { ArrowLeft, MessagesSquare } from "lucide-react";
 import { IconButton } from "@/components/ui/IconButton";
+import { inboxRowHref } from "@/data/conversations";
 import { useInbox } from "@/hooks/useInbox";
 import { cn } from "@/lib/cn";
 import { CallPane } from "./CallPane";
@@ -14,8 +15,9 @@ import { InboxList } from "./InboxList";
 /**
  * Records › Inbox: every customer conversation in one place — website chat,
  * texts, WhatsApp — with the calls beside them, newest first. The open one is
- * in the URL (`?chat=` / `?call=`), so a notification or Briefing link lands
- * on it. On a phone the list and the conversation take turns.
+ * in the URL (`?chat=` / `?call=` / `?email=`), so a notification or Briefing
+ * link lands on it. Each pane can call, text, WhatsApp or email the person;
+ * what that starts opens here. On a phone the list and the conversation take turns.
  */
 export function InboxView() {
   const router = useRouter();
@@ -28,10 +30,12 @@ export function InboxView() {
   const selected = chatId ? `chat-${chatId}` : callId ? `call-${callId}` : emailId ? `email-${emailId}` : null;
 
   /** Row ids are "<kind>-<id>"; the URL carries `?<kind>=<id>`. */
-  const open = (id: string | null) => {
-    const cut = id ? id.indexOf("-") : -1;
-    const [kind, ref] = id && cut > 0 ? [id.slice(0, cut), id.slice(cut + 1)] : [null, null];
-    router.replace(kind && ref ? `${pathname}?${kind}=${encodeURIComponent(ref)}` : pathname, { scroll: false });
+  const open = (id: string | null) => router.replace(id ? inboxRowHref(id) : pathname, { scroll: false });
+
+  /** A call or thread started from a pane: list it and open it. */
+  const reached = (rowId: string) => {
+    inbox.reload();
+    open(rowId);
   };
 
   const back = (
@@ -56,11 +60,11 @@ export function InboxView() {
         <InboxList inbox={inbox} selected={selected} onOpen={open} className={cn("border-line lg:border-r", selected && "hidden lg:flex")} />
         <section aria-label="Conversation" className={cn("min-h-0 min-w-0 flex-col", selected ? "flex" : "hidden lg:flex")}>
           {chatId ? (
-            <ChatPane key={chatId} chatId={chatId} onChanged={inbox.reload} onClosed={() => open(null)} back={back} />
+            <ChatPane key={chatId} chatId={chatId} onChanged={inbox.reload} onClosed={() => open(null)} onOpen={reached} back={back} />
           ) : emailId ? (
-            <EmailPane key={emailId} emailId={emailId} onChanged={inbox.reload} back={back} />
+            <EmailPane key={emailId} emailId={emailId} onChanged={inbox.reload} onOpen={reached} back={back} />
           ) : callId ? (
-            <CallPane key={callId} callId={callId} onChanged={inbox.reload} onClosed={() => open(null)} back={back} />
+            <CallPane key={callId} callId={callId} onChanged={inbox.reload} onClosed={() => open(null)} onOpen={reached} back={back} />
           ) : (
             <div className="grid flex-1 place-items-center p-10 text-center">
               <div className="grid justify-items-center gap-3">

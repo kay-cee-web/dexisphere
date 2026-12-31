@@ -1,3 +1,4 @@
+import type { CampaignSender } from "@/types/campaigns";
 import type { PhoneCall } from "@/types/phone";
 import type { VisitorChat } from "@/types/websiteChat";
 
@@ -40,14 +41,20 @@ export type EmailRow = {
   replyTo: string;
   draftSubject: string;
   draftBody: string;
+  /** In a thread read only: the email as sent, cleaned by the backend; empty for plain-text emails and ones stored before HTML was kept. */
+  html: string;
   at: string;
 };
+
+/** Who a pane can call, text or email back (any part may be unknown). */
+export type ReachContact = { name: string; phone: string; email: string; leadId: string };
 
 export type EmailThread = {
   email: EmailRow;
   /** Earlier emails from the same person to the same mailbox, oldest first. */
   earlier: EmailRow[];
   mailbox: { id: string; email: string; provider: string; authType: "password" | "oauth"; canSend: boolean; replyMode: "draft" | "auto" | "custom"; assistant: boolean; active: boolean } | null;
+  contact: ReachContact;
 };
 
 export type InboxCounts = { waiting: number; web: number; sms: number; whatsapp: number; call: number; email: number; missed: number };
@@ -86,6 +93,15 @@ export type CustomerProfile = {
 
 /** A phone line the owner can text or WhatsApp a customer from. */
 export type SendLine = { id: string; number: string; agentId: string; sms: boolean; whatsapp: boolean };
+
+/** How the inbox reaches someone: the agent on a line calls them, a text or WhatsApp opens their thread, or an email goes out. */
+export type ReachKind = "call" | "sms" | "whatsapp" | "email";
+
+/** `GET /conversations/reach`: what this workspace can reach people with. `phoneAgentId` is where a line gets set up when there is none. */
+export type ReachOptions = { lines: (SendLine & { agentName: string })[]; senders: CampaignSender[]; phoneAgentId: string };
+
+/** A missing piece the backend names on a refused reach. */
+export type ReachNeed = "phone" | "whatsapp" | "mailbox";
 
 export type CustomerHistory = {
   customer: CustomerProfile;

@@ -1,11 +1,16 @@
 import { AtSign, Calendar, CreditCard, FileText, Globe, Mail, MessageCircle, MessageSquareText, Phone, Repeat, StickyNote, type LucideIcon } from "lucide-react";
-import type { HistoryEventType, InboxChannel, InboxTab } from "@/types/conversations";
+import type { HistoryEventType, InboxChannel, InboxTab, ReachKind } from "@/types/conversations";
 
 /** Records › Inbox: website chat, texts, WhatsApp and calls in one list. */
 export const INBOX_HREF = "/records/inbox";
 export const inboxChatHref = (id: string) => `${INBOX_HREF}?chat=${encodeURIComponent(id)}`;
 export const inboxCallHref = (id: string) => `${INBOX_HREF}?call=${encodeURIComponent(id)}`;
 export const inboxEmailHref = (id: string) => `${INBOX_HREF}?email=${encodeURIComponent(id)}`;
+/** An inbox row id ("chat-40", "call-12", "email-7") as its link. */
+export const inboxRowHref = (rowId: string) => {
+  const cut = rowId.indexOf("-");
+  return cut > 0 ? `${INBOX_HREF}?${rowId.slice(0, cut)}=${encodeURIComponent(rowId.slice(cut + 1))}` : INBOX_HREF;
+};
 
 /** One customer: everything that happened with them. */
 export const customerHref = (leadId: string) => `/records/customers/${encodeURIComponent(leadId)}`;
@@ -50,4 +55,12 @@ export const HISTORY_FILTERS: { value: "" | HistoryEventType; label: string }[] 
   { value: "appointment", label: "Appointments" },
   { value: "email", label: "Emails" },
   { value: "payment", label: "Payments" },
+];
+
+/** The ways to reach someone from a pane, in button order, with what the send button says. */
+export const REACH_KINDS: { value: ReachKind; label: string; send: string; icon: LucideIcon }[] = [
+  { value: "call", label: "Call", send: "Call now", icon: Phone },
+  { value: "sms", label: "Text", send: "Send text", icon: MessageSquareText },
+  { value: "whatsapp", label: "WhatsApp", send: "Send on WhatsApp", icon: MessageCircle },
+  { value: "email", label: "Email", send: "Send email", icon: Mail },
 ];

@@ -2,13 +2,14 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { ArrowLeft, UserRound } from "lucide-react";
 import { CustomerEditModal } from "@/components/records/CustomerEditModal";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { FilterChips } from "@/components/ui/FilterChips";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { StatGrid, type Stat } from "@/components/ui/StatGrid";
-import { HISTORY_FILTERS } from "@/data/conversations";
+import { HISTORY_FILTERS, inboxRowHref } from "@/data/conversations";
 import { useAsync } from "@/hooks/useAsync";
 import { paidWords } from "@/lib/conversations/normalize";
 import { fetchCustomerHistory } from "@/services/conversations";
@@ -16,7 +17,7 @@ import type { CustomerHistory, HistoryEventType } from "@/types/conversations";
 import type { Lead } from "@/types/records";
 import { CustomerHeader } from "./CustomerHeader";
 import { CustomerTimeline } from "./CustomerTimeline";
-import { MessageCustomer } from "./MessageCustomer";
+import { ReachActions } from "./reach/ReachActions";
 
 /** The editor works on the customers table's shape. */
 const asLead = ({ customer: c }: CustomerHistory): Lead => ({
@@ -38,6 +39,7 @@ const statsOf = ({ summary: s }: CustomerHistory): Stat[] => [
  * WhatsApp them from an agent's number.
  */
 export function CustomerHistoryView({ leadId }: { leadId: string }) {
+  const router = useRouter();
   const history = useAsync(() => fetchCustomerHistory(leadId), [leadId], "Could not load this customer");
   const [filter, setFilter] = useState<"" | HistoryEventType>("");
   const [editing, setEditing] = useState(false);
@@ -92,7 +94,15 @@ export function CustomerHistoryView({ leadId }: { leadId: string }) {
           )}
         </section>
         <aside className="grid gap-4 lg:sticky lg:top-6">
-          <MessageCustomer leadId={h.customer.id} name={h.customer.name} phone={h.customer.phone} lines={h.lines} onSent={history.reload} />
+          <section className="grid gap-3 rounded-[14px] border border-line bg-surface p-4">
+            <h2 className="text-sm font-semibold text-ink">Get in touch with {h.customer.name.split(" ")[0] || "them"}</h2>
+            <ReachActions
+              layout="grid"
+              contact={{ name: h.customer.name, phone: h.customer.phone, email: h.customer.email, leadId: h.customer.id }}
+              onOpened={(rowId) => router.push(inboxRowHref(rowId))}
+            />
+            <p className="text-[11px] text-muted">An agent makes the call; texts and WhatsApp open their thread in the inbox; emails go out from your mailbox.</p>
+          </section>
           <p className="px-1 text-xs text-muted">
             Your agents see the latest of this when {h.customer.name.split(" ")[0] || "they"} calls, texts or messages on WhatsApp, so nobody has to repeat themselves.
           </p>

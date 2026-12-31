@@ -13,18 +13,15 @@ const TABS: RouteTab[] = [
   { href: "/records/media", label: "Media studio" },
 ];
 
-/** The Workbench's header shape: a segmented switcher over the title, on the page itself. */
+/** The Workbench's header shape: the title, then a segmented switcher, on the page itself. */
 export function RecordsHeader() {
   return (
     <header className="grid gap-8">
-      <RouteTabs label="Record types" variant="segmented" tabs={TABS} className="scrollbar-none max-w-full overflow-x-auto" />
       <div className="grid gap-2">
         <h1 className="font-sans text-2xl font-normal tracking-normal text-ink">Records</h1>
-        <p className="max-w-[62ch] text-sm text-muted">
-          What your agents have built and run: customers and their conversations, campaigns, schedules, payments and media, alongside
-          anything added in Dexisphere.
-        </p>
+        <p className="max-w-[62ch] text-sm text-muted">What your agents have built and run.</p>
       </div>
+      <RouteTabs label="Record types" variant="segmented" tabs={TABS} className="scrollbar-none max-w-full overflow-x-auto" />
     </header>
   );
 }

@@ -4,6 +4,7 @@ import { useState, type FormEvent, type KeyboardEvent } from "react";
 import { SendHorizontal } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Textarea } from "@/components/ui/Textarea";
+import { smsParts } from "@/lib/conversations/reach";
 import type { ChatChannel } from "@/types/websiteChat";
 
 const HINT: Record<ChatChannel, string> = {
@@ -17,7 +18,7 @@ type Props = { channel: ChatChannel; name: string; sending: boolean; onSend: (te
 /** The owner's reply. Enter sends, Shift+Enter starts a new line; a text shows how many messages it splits into. */
 export function ReplyBox({ channel, name, sending, onSend }: Props) {
   const [text, setText] = useState("");
-  const parts = channel === "sms" && text.length > 160 ? Math.ceil(text.length / 153) : 1;
+  const parts = channel === "sms" ? smsParts(text) : 1;
 
   const submit = async (event?: FormEvent) => {
     event?.preventDefault();
