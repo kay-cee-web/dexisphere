@@ -27,7 +27,7 @@ export function MailboxesPanel() {
       <header className="flex flex-wrap items-start justify-between gap-3">
         <PanelHeading
           title="Mailboxes"
-          description="The inboxes your agents read and the inbox assistant sorts. Gmail, Outlook, Yahoo, Zoho or any IMAP server, with an app password."
+          description="The inboxes your agents read and the inbox assistant sorts: Gmail, Yahoo, Zoho or any IMAP server with an app password, and Outlook with a Microsoft sign-in."
         />
         <Button variant="secondary" size="sm" icon={<Plus className="size-4" />} onClick={() => setAdding(true)}>
           Add mailbox

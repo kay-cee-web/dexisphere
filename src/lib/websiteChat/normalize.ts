@@ -1,6 +1,6 @@
 import { toBool, toNumber, toText, toUtcIso } from "@/lib/api/pick";
 import { DEFAULT_COLOR } from "@/data/websiteChat";
-import type { AskEmail, ChatMessage, ChatRole, ChatStatus, VisitorChat, WebsiteChat, WebsiteChatInput, WidgetConfig } from "@/types/websiteChat";
+import type { AskEmail, ChatChannel, ChatMessage, ChatRole, ChatStatus, DeliveryStatus, VisitorChat, WebsiteChat, WebsiteChatInput, WidgetConfig } from "@/types/websiteChat";
 
 type Row = Record<string, unknown>;
 const rowOf = (v: unknown): Row => (v && typeof v === "object" ? (v as Row) : {});
@@ -10,6 +10,8 @@ const hex = (v: unknown) => (/^#[0-9a-f]{6}$/i.test(toText(v)) ? toText(v) : DEF
 const ASK: AskEmail[] = ["none", "optional", "required"];
 const STATUSES: ChatStatus[] = ["open", "waiting", "human", "closed"];
 const ROLES: ChatRole[] = ["visitor", "agent", "owner"];
+const CHANNELS: ChatChannel[] = ["web", "sms", "whatsapp"];
+const DELIVERY: DeliveryStatus[] = ["sent", "delivered", "read", "failed"];
 
 export function normalizeWebsiteChat(raw: unknown, defaults?: unknown): WebsiteChat {
   const r = { ...rowOf(defaults), ...rowOf(raw) };
@@ -43,7 +45,14 @@ export const toWebsiteChatPayload = (input: Partial<WebsiteChatInput>) => {
 
 export function normalizeMessage(raw: unknown): ChatMessage {
   const r = rowOf(raw);
-  return { id: toText(r.id), role: oneOf(r.role, ROLES, "agent"), text: toText(r.text), at: r.at ? toUtcIso(r.at) : "" };
+  return {
+    id: toText(r.id),
+    role: oneOf(r.role, ROLES, "agent"),
+    text: toText(r.text),
+    at: r.at ? toUtcIso(r.at) : "",
+    status: oneOf(r.status, DELIVERY, ""),
+    error: toText(r.error),
+  };
 }
 
 export function normalizeChat(raw: unknown): VisitorChat {
@@ -53,6 +62,9 @@ export function normalizeChat(raw: unknown): VisitorChat {
     id: toText(r.id),
     agentId: toText(r.agent_id),
     agentName: toText(r.agent_name),
+    channel: oneOf(r.channel, CHANNELS, "web"),
+    contact: toText(r.contact),
+    lineNumber: toText(r.line_number),
     status: oneOf(r.status, STATUSES, "open"),
     visitorName: toText(r.visitor_name),
     visitorEmail: toText(r.visitor_email),
@@ -84,4 +96,4 @@ export function normalizeConfig(raw: unknown): WidgetConfig {
 }
 
 /** Who a chat is with, for lists and headings. */
-export const visitorOf = (c: VisitorChat) => c.visitorName || c.visitorEmail || "Visitor";
+export const visitorOf = (c: Pick<VisitorChat, "visitorName" | "visitorEmail" | "contact">) => c.visitorName || c.visitorEmail || c.contact || "Visitor";

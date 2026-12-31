@@ -15,6 +15,8 @@ const toInput = (r: Row): PhoneInput => ({
   maxMinutes: toNumber(r.max_minutes) || 10,
   textBack: toBool(r.text_back, true),
   textBackMessage: toText(r.text_back_message),
+  answerTexts: toBool(r.answer_texts, false),
+  answerWhatsapp: toBool(r.answer_whatsapp, false),
 });
 
 const toLine = (r: Row): PhoneLine => ({
@@ -23,6 +25,8 @@ const toLine = (r: Row): PhoneLine => ({
   callerId: toText(r.caller_id),
   callerIdStatus: (["pending", "verified", "failed"].includes(toText(r.caller_id_status)) ? toText(r.caller_id_status) : "") as PhoneLine["callerIdStatus"],
   lastError: toText(r.last_error),
+  messagingError: toText(r.messaging_error),
+  conversations: toNumber(r.conversations),
   callsToday: toNumber(r.calls_today),
   minutesMonth: toNumber(r.minutes_month),
 });

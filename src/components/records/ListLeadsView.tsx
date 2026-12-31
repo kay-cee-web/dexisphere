@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowLeft, Pencil, UserRound } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Skeleton } from "@/components/ui/Skeleton";
+import { customerHref } from "@/data/conversations";
 import { useAsync } from "@/hooks/useAsync";
 import { fetchLeads } from "@/services/leads";
 import { fetchList } from "@/services/lists";
@@ -46,6 +47,7 @@ export function ListLeadsView({ listId }: { listId: string }) {
         rows={{ ...state, data: state.data?.leads ?? null }}
         columns={[...LEAD_COLUMNS, customerEdit.column]}
         rowKey={(lead) => lead.id}
+        rowHref={(lead) => customerHref(lead.id)}
         matches={leadMatches}
         searchPlaceholder="Search by name, email, phone or website"
         toolbar={

@@ -41,7 +41,7 @@ export function InboxAssistantPanel() {
   return (
     <div className="grid content-start gap-6">
       <header className="flex flex-wrap items-start justify-between gap-3">
-        <PanelHeading title="Inbox assistant" description="Sorts new email, drafts replies and sends only where you say. Waiting emails show in Briefing." />
+        <PanelHeading title="Inbox assistant" description="Sorts new email, drafts replies and sends only where you say. Waiting emails show in Records › Inbox and Briefing." />
         {mailboxes.length > 0 && (
           <Button variant="secondary" size="sm" icon={<Plus className="size-4" />} onClick={() => setConnecting(true)}>
             Add mailbox
@@ -76,7 +76,7 @@ export function InboxAssistantPanel() {
         <EmptyState
           icon={<MailPlus />}
           title="Connect a mailbox"
-          description="Gmail, Outlook, Yahoo, Zoho or any IMAP server, with an app password."
+          description="Gmail, Yahoo, Zoho or any IMAP server with an app password, or Outlook with a Microsoft sign-in."
           action={<Button size="sm" onClick={() => setConnecting(true)}>Connect a mailbox</Button>}
         />
       ) : (

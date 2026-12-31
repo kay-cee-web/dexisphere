@@ -4,6 +4,7 @@ import type {
   AssistantPatch,
   CategoryPatch,
   InboxCategory,
+  ReplyMode,
   SmtpEncryption,
 } from "@/types/inboxAssistant";
 
@@ -19,6 +20,7 @@ export type FormCategory = InboxCategory & {
 };
 
 export type AssistantForm = {
+  replyMode: ReplyMode;
   about: string;
   tone: string;
   senderName: string;
@@ -40,6 +42,7 @@ export type AssistantForm = {
 export function formFrom(mailbox: AssistantMailbox): AssistantForm {
   const { settings, smtp } = mailbox;
   return {
+    replyMode: settings.replyMode,
     about: settings.about,
     tone: settings.tone,
     senderName: settings.senderName,
@@ -105,6 +108,7 @@ export function patchFrom(mailbox: AssistantMailbox, form: AssistantForm): Assis
   const saved = mailbox.settings;
   const before = formFrom(mailbox);
   const patch: AssistantPatch = {};
+  if (form.replyMode !== before.replyMode) patch.reply_mode = form.replyMode;
   if (form.about.trim() !== before.about) patch.about = form.about.trim();
   if (form.tone !== before.tone) patch.tone = form.tone;
   if (form.senderName.trim() !== before.senderName) patch.sender_name = form.senderName.trim();

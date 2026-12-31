@@ -31,13 +31,24 @@ export type WebsiteChatInput = Pick<
 export type ChatStatus = "open" | "waiting" | "human" | "closed";
 export type ChatRole = "visitor" | "agent" | "owner";
 
-export type ChatMessage = { id: string; role: ChatRole; text: string; at: string };
+/** Texts and WhatsApp only: Twilio's word on a reply. */
+export type DeliveryStatus = "" | "sent" | "delivered" | "read" | "failed";
 
-/** One visitor conversation (`/widget-chats`). */
+export type ChatMessage = { id: string; role: ChatRole; text: string; at: string; status: DeliveryStatus; error: string };
+
+/** web = the website chat; sms and whatsapp = the agent's phone line, one thread per customer number. */
+export type ChatChannel = "web" | "sms" | "whatsapp";
+
+/** One customer conversation (`/widget-chats`): a website chat, or a text or WhatsApp thread. */
 export type VisitorChat = {
   id: string;
   agentId: string;
   agentName: string;
+  channel: ChatChannel;
+  /** The customer's number on texts and WhatsApp. */
+  contact: string;
+  /** The agent's number the thread runs on. */
+  lineNumber: string;
   status: ChatStatus;
   visitorName: string;
   visitorEmail: string;

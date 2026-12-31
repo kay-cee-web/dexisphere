@@ -20,7 +20,7 @@ const STATUS_LINE = {
 /** The open widget: header, conversation, and the composer — or the details form first when the owner asks for it. */
 export function WidgetPanel({ config, chat, onClose }: Props) {
   const [skipped, setSkipped] = useState(false);
-  const greeting = config.greeting ? [{ id: "greeting", role: "agent" as const, text: config.greeting, at: "" }] : [];
+  const greeting = config.greeting ? [{ id: "greeting", role: "agent" as const, text: config.greeting, at: "", status: "" as const, error: "" }] : [];
   const messages = chat.chat ? chat.messages : greeting;
   const needsDetails = !chat.chat && config.askEmail !== "none" && !skipped;
   const required = config.askEmail === "required";

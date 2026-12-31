@@ -1,15 +1,39 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { AlertCircle, Check, CheckCheck } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { formatDateTime } from "@/lib/format";
-import type { ChatMessage } from "@/types/websiteChat";
+import type { ChatChannel, ChatMessage } from "@/types/websiteChat";
 
-const WHO = { visitor: "Visitor", agent: "Agent", owner: "You" } as const;
+const WHO = { agent: "Agent", owner: "You" } as const;
 
-/** The conversation as the owner reads it: the visitor on the left, the agent and the owner on the right. */
-export function ChatTranscript({ messages, agentName }: { messages: ChatMessage[]; agentName: string }) {
+/** Texts and WhatsApp only: Twilio's word on a reply, under the bubble. */
+function Delivery({ m }: { m: ChatMessage }) {
+  if (m.status === "failed") {
+    return (
+      <span className="inline-flex items-center gap-1 text-[11px] text-bad">
+        <AlertCircle className="size-3" aria-hidden />
+        Not delivered{m.error ? `: ${m.error}` : ""}
+      </span>
+    );
+  }
+  if (!m.status) return null;
+  const Icon = m.status === "sent" ? Check : CheckCheck;
+  return (
+    <span className={cn("inline-flex items-center gap-1 text-[11px]", m.status === "read" ? "text-accent" : "text-muted")}>
+      <Icon className="size-3" aria-hidden />
+      {m.status === "sent" ? "Sent" : m.status === "delivered" ? "Delivered" : "Read"}
+    </span>
+  );
+}
+
+type Props = { messages: ChatMessage[]; agentName: string; channel?: ChatChannel; customer?: string; className?: string };
+
+/** The conversation as the owner reads it: the customer on the left, the agent and the owner on the right. */
+export function ChatTranscript({ messages, agentName, channel = "web", customer, className }: Props) {
   const list = useRef<HTMLOListElement>(null);
+  const them = customer || (channel === "web" ? "Visitor" : "Customer");
 
   // Open on the latest message, and follow new ones as they arrive.
   useEffect(() => {
@@ -17,23 +41,25 @@ export function ChatTranscript({ messages, agentName }: { messages: ChatMessage[
   }, [messages.length]);
 
   return (
-    <ol ref={list} className="grid max-h-[46vh] gap-3 overflow-y-auto rounded-xl border border-line bg-raised/30 p-3">
+    <ol ref={list} className={cn("grid max-h-[46vh] content-start gap-3 overflow-y-auto rounded-xl border border-line bg-raised/30 p-3", className)}>
       {messages.map((m) => {
         const theirs = m.role === "visitor";
         return (
-          <li key={m.id} className={cn("grid max-w-[85%] gap-1", theirs ? "justify-self-start" : "justify-self-end")}>
+          <li key={m.id} className={cn("grid max-w-[85%] gap-1", theirs ? "justify-self-start" : "justify-self-end justify-items-end")}>
             <span className={cn("text-[11px] text-muted", !theirs && "text-right")}>
-              {m.role === "agent" ? agentName || WHO.agent : WHO[m.role]}
+              {theirs ? them : m.role === "agent" ? agentName || WHO.agent : WHO.owner}
               {m.at && ` · ${formatDateTime(m.at)}`}
             </span>
             <p
               className={cn(
-                "whitespace-pre-line rounded-2xl px-3.5 py-2.5 text-sm",
+                "whitespace-pre-line break-words rounded-2xl px-3.5 py-2.5 text-sm",
                 theirs ? "rounded-tl-md bg-surface text-ink ring-1 ring-inset ring-line" : m.role === "owner" ? "rounded-tr-md bg-accent text-accent-ink" : "rounded-tr-md bg-accent-soft text-ink",
+                m.status === "failed" && "opacity-70",
               )}
             >
               {m.text}
             </p>
+            {!theirs && channel !== "web" && <Delivery m={m} />}
           </li>
         );
       })}

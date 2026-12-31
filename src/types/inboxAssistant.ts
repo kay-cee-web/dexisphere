@@ -22,8 +22,12 @@ export type SmtpEncryption = "ssl" | "tls";
 
 export type SmtpSettings = { host: string; port: number | null; encryption: SmtpEncryption };
 
+/** draft: every reply waits for approval · auto: answers on its own (never what needs review) · custom: per category. */
+export type ReplyMode = "draft" | "auto" | "custom";
+
 export type AssistantSettings = {
   enabled: boolean;
+  replyMode: ReplyMode;
   /** Facts replies may use: prices, hours, policies. */
   about: string;
   tone: string;
@@ -43,6 +47,8 @@ export type AssistantMailbox = {
   id: string;
   email: string;
   provider: string;
+  /** oauth: Outlook signed in with Microsoft (no password, no SMTP to set). */
+  authType: "password" | "oauth";
   isGmail: boolean;
   /** Only Gmail has labels. */
   canLabel: boolean;
@@ -72,6 +78,7 @@ export type CategoryPatch = {
 /** `PUT /inbox-assistant/{mailboxId}` takes any of these; send only what changed. */
 export type AssistantPatch = {
   enabled?: boolean;
+  reply_mode?: ReplyMode;
   about?: string;
   tone?: string;
   signature?: string;

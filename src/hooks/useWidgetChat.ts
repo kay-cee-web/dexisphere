@@ -84,7 +84,7 @@ export function useWidgetChat(key: string, pageUrl: string, preview: boolean) {
   const send = (text: string) =>
     run(async () => {
       const current = chat ?? (await start());
-      const pending: ChatMessage = { id: `local-${Date.now()}`, role: "visitor", text, at: new Date().toISOString() };
+      const pending: ChatMessage = { id: `local-${Date.now()}`, role: "visitor", text, at: new Date().toISOString(), status: "", error: "" };
       setMessages((list) => [...list, pending]);
       try {
         const out = await sendWidgetMessage(key, current.chatId, current.token, text);

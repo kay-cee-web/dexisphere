@@ -16,7 +16,7 @@ const path = (agentId: string) => `/agents/${encodeURIComponent(agentId)}/phone`
 const KEYS: Record<keyof PhoneInput, string> = {
   isActive: "is_active", senderId: "sms_sender_id", phoneNumberId: "phone_number_id", answerCalls: "answer_calls", greeting: "greeting",
   voice: "voice", transferTo: "transfer_to", canBook: "can_book", maxMinutes: "max_minutes", textBack: "text_back",
-  textBackMessage: "text_back_message",
+  textBackMessage: "text_back_message", answerTexts: "answer_texts", answerWhatsapp: "answer_whatsapp",
 };
 
 const toPayload = (input: Partial<PhoneInput>) =>

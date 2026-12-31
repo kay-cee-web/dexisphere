@@ -34,7 +34,7 @@ export function WebsiteChatSettings() {
             <p className="text-sm text-muted">
               {agent.name} answers visitors on your website from its <Link href={knowledgeHref(agent.id)} className="text-accent hover:underline">Knowledge</Link>,
               books appointments and saves their details. When someone asks for a person you hear about it on WhatsApp and reply from{" "}
-              <Link href={CHATS_HREF} className="text-accent hover:underline">Records › Chats</Link>.
+              <Link href={CHATS_HREF} className="text-accent hover:underline">Records › Inbox</Link>.
             </p>
           </div>
           <Switch id="wc-active" label="Website chat on" checked={chat.isActive} disabled={state.saving} onChange={state.toggle} />

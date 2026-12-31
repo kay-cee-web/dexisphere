@@ -1,0 +1,111 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import { Bot, Globe, Mail, Phone, Trash2, UserRound } from "lucide-react";
+import { Button } from "@/components/ui/Button";
+import { ConfirmModal } from "@/components/ui/ConfirmModal";
+import { Pill } from "@/components/ui/Pill";
+import { Skeleton } from "@/components/ui/Skeleton";
+import { ChatTranscript } from "@/components/websiteChat/ChatTranscript";
+import { CHANNEL_LOOK, customerHref } from "@/data/conversations";
+import { STATUS_LOOK } from "@/data/websiteChat";
+import { useChatThread } from "@/hooks/useChatThread";
+import { visitorOf } from "@/lib/websiteChat/normalize";
+import { ChannelAvatar } from "./ChannelAvatar";
+import { ReplyBox } from "./ReplyBox";
+
+type Props = { chatId: string; onChanged: () => void; onClosed: () => void; back?: React.ReactNode };
+
+/**
+ * One conversation in the reading pane, whatever its channel: who it's with,
+ * everything said (with delivery on texts and WhatsApp), and the owner's
+ * reply. Replying takes the conversation over; the agent stays quiet until
+ * handed back.
+ */
+export function ChatPane({ chatId, onChanged, onClosed, back }: Props) {
+  const { thread, sending, reply, act, remove } = useChatThread(chatId, onChanged);
+  const [confirm, setConfirm] = useState(false);
+  const chat = thread.data?.chat;
+
+  if (!chat) {
+    return thread.status === "error" ? <p className="p-6 text-sm text-bad">{thread.error}</p> : <div className="grid gap-4 p-6"><Skeleton className="h-12" /><Skeleton className="h-80" /></div>;
+  }
+
+  const look = CHANNEL_LOOK[chat.channel];
+  const status = STATUS_LOOK[chat.status];
+  const name = visitorOf(chat);
+  const historyLink = chat.leadId && (
+    <Link href={customerHref(chat.leadId)} className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-line px-3 text-xs text-ink hover:border-faint">
+      <UserRound className="size-3.5" aria-hidden />
+      Customer history
+    </Link>
+  );
+
+  return (
+    <div className="flex min-h-0 flex-1 flex-col">
+      <header className="grid gap-2.5 border-b border-line px-5 py-4">
+        <div className="flex items-center gap-3">
+          {back}
+          <ChannelAvatar name={name} channel={chat.channel} size="lg" />
+          <div className="grid min-w-0 flex-1 gap-0.5">
+            <h2 className="truncate text-base font-semibold text-ink">{name}</h2>
+            <p className="flex min-w-0 items-center gap-1 text-xs text-muted">
+              <look.icon className="size-3.5 shrink-0" aria-hidden />
+              <span className="truncate">{look.label}{chat.lineNumber && ` to ${chat.lineNumber}`}{chat.agentName && ` · ${chat.agentName}`}</span>
+            </p>
+          </div>
+          <div className="hidden items-center gap-2 sm:flex">
+            <Pill tone={status.tone} dot>{status.label}</Pill>
+            {historyLink}
+          </div>
+        </div>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-muted">
+          <span className="sm:hidden"><Pill tone={status.tone} dot>{status.label}</Pill></span>
+          {chat.contact && <span className="inline-flex items-center gap-1 font-mono"><Phone className="size-3.5" aria-hidden />{chat.contact}</span>}
+          {chat.visitorEmail && <span className="inline-flex min-w-0 items-center gap-1"><Mail className="size-3.5 shrink-0" aria-hidden /><span className="truncate">{chat.visitorEmail}</span></span>}
+          {chat.site && <span className="inline-flex items-center gap-1"><Globe className="size-3.5" aria-hidden />{chat.site}</span>}
+          <span className="sm:hidden">{historyLink}</span>
+        </div>
+      </header>
+
+      {chat.handoffReason && chat.status !== "open" && (
+        <p className="mx-5 mt-4 rounded-xl bg-warn-soft px-3.5 py-2.5 text-sm text-ink">{chat.handoffReason}</p>
+      )}
+
+      <ChatTranscript
+        messages={thread.data?.messages ?? []}
+        agentName={chat.agentName}
+        channel={chat.channel}
+        customer={chat.visitorName || undefined}
+        className="m-5 mb-0 max-h-none min-h-48 flex-1 border-0 bg-transparent p-0"
+      />
+
+      <div className="grid gap-3 border-t border-line p-5">
+        <ReplyBox channel={chat.channel} name={name} sending={sending} onSend={reply} />
+        <div className="flex flex-wrap items-center gap-1">
+          {(chat.status === "waiting" || chat.status === "human") && (
+            <Button type="button" variant="ghost" size="sm" iconRight={<Bot className="size-3.5" />} onClick={() => void act("resume")}>
+              Let the agent answer
+            </Button>
+          )}
+          {chat.status !== "closed" && <Button type="button" variant="ghost" size="sm" onClick={() => void act("close")}>Close</Button>}
+          <Button type="button" variant="ghost" size="sm" iconRight={<Trash2 className="size-3.5" />} onClick={() => setConfirm(true)} className="ml-auto">
+            Delete
+          </Button>
+          <span className="w-full font-mono text-[11px] text-muted sm:w-auto">{chat.tokensUsed.toLocaleString()} tokens</span>
+        </div>
+      </div>
+
+      {confirm && (
+        <ConfirmModal
+          title="Delete this conversation?"
+          description="Everything said in it is removed. A customer saved from it stays in your customers."
+          confirmLabel="Delete"
+          onConfirm={async () => (await remove()) && (onClosed(), true)}
+          onClose={() => setConfirm(false)}
+        />
+      )}
+    </div>
+  );
+}

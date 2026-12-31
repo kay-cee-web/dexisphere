@@ -4,8 +4,8 @@ import type { AskEmail, ChatStatus, WidgetPosition } from "@/types/websiteChat";
 /** Only used until the owner picks one; the widget's real colour is theirs, set at run time. */
 export const DEFAULT_COLOR = "#4f46e5";
 
-export const CHATS_HREF = "/records/chats";
-export const chatHref = (id: string) => `${CHATS_HREF}?chat=${encodeURIComponent(id)}`;
+/** Conversations live in Records › Inbox, with texts, WhatsApp and calls. */
+export const CHATS_HREF = "/records/inbox";
 export const websiteChatHref = (agentId: string) => `/agents/${encodeURIComponent(agentId)}/settings?section=website`;
 
 /** How often the open chat is read again for new messages. */
@@ -20,13 +20,6 @@ export const STATUS_LOOK: Record<ChatStatus, { label: string; tone: PillTone }> 
   closed: { label: "Closed", tone: "neutral" },
 };
 
-export const CHAT_FILTERS: { value: "" | ChatStatus; label: string }[] = [
-  { value: "", label: "All" },
-  { value: "waiting", label: "Waiting for you" },
-  { value: "human", label: "You're answering" },
-  { value: "open", label: "Agent answering" },
-  { value: "closed", label: "Closed" },
-];
 
 export const ASK_EMAIL_OPTIONS: { value: AskEmail; label: string }[] = [
   { value: "optional", label: "Ask, but let them skip" },

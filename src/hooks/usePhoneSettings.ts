@@ -3,12 +3,15 @@
 import { useCallback, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { useAsync } from "@/hooks/useAsync";
+import { isAxiosError } from "axios";
 import { extractApiError } from "@/lib/api/errors";
+import { toPhoneSettings } from "@/lib/phone/normalize";
 import { fetchPhone, savePhone } from "@/services/phone";
 import type { PhoneInput, PhoneSettings } from "@/types/phone";
 
 const FIELDS: (keyof PhoneInput)[] = [
   "isActive", "senderId", "phoneNumberId", "answerCalls", "greeting", "voice", "transferTo", "canBook", "maxMinutes", "textBack", "textBackMessage",
+  "answerTexts", "answerWhatsapp",
 ];
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
@@ -61,6 +64,12 @@ export function usePhoneSettings(agentId: string) {
         return true;
       } catch (err) {
         const message = extractApiError(err, "Could not save the phone settings");
+        // A refusal after saving (WhatsApp not set up on the number) still answers the saved line: show that.
+        const body: unknown = isAxiosError(err) ? err.response?.data : null;
+        if (body && typeof body === "object" && "line" in body && (body as { line: unknown }).line) {
+          setSaved(toPhoneSettings(body));
+          setDraft({});
+        }
         setError(message);
         toast.error(message);
         return false;

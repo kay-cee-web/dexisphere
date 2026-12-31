@@ -8,6 +8,7 @@ import type { AssistantMailbox } from "@/types/inboxAssistant";
 import { AssistantStatus } from "./AssistantStatus";
 import { CategoryTable } from "./CategoryTable";
 import { LabelSettings } from "./LabelSettings";
+import { ReplyModePicker } from "./ReplyModePicker";
 import { ReplySettings } from "./ReplySettings";
 import { SmtpSettings } from "./SmtpSettings";
 
@@ -25,7 +26,7 @@ export function AssistantPanel({ mailbox, tones, onSaved }: AssistantPanelProps)
   const assistant = useAssistantForm(mailbox, onSaved);
   const { form, errors, set } = assistant;
   // SMTP is the custom server's to give; a preset mailbox that somehow can't send gets the fields too.
-  const ownServer = mailbox.provider === CUSTOM_PROVIDER || !mailbox.canSend;
+  const ownServer = mailbox.authType !== "oauth" && (mailbox.provider === CUSTOM_PROVIDER || !mailbox.canSend);
 
   return (
     <div className="grid gap-10">
@@ -35,7 +36,11 @@ export function AssistantPanel({ mailbox, tones, onSaved }: AssistantPanelProps)
         onToggle={(on) => void assistant.setEnabled(on)}
       />
 
-      <RecordsSection title="Replies">
+      <RecordsSection title="How it replies" description="Pick whether replies go out on their own or wait for you to approve them.">
+        <ReplyModePicker value={form.replyMode} canSend={mailbox.canSend} onChange={(mode) => set("replyMode", mode)} />
+      </RecordsSection>
+
+      <RecordsSection title="What replies say">
         <ReplySettings form={form} tones={tones} set={set} />
       </RecordsSection>
 
@@ -44,6 +49,7 @@ export function AssistantPanel({ mailbox, tones, onSaved }: AssistantPanelProps)
           categories={form.categories}
           errors={errors}
           canSend={mailbox.canSend}
+          perCategory={form.replyMode === "custom"}
           onChange={assistant.setCategory}
           onAdd={assistant.addCategory}
           onRemove={assistant.removeCategory}

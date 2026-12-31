@@ -9,6 +9,7 @@ import { useWorkspace } from "@/components/workspace/WorkspaceContext";
 import { knowledgeHref } from "@/data/knowledge";
 import { CALLS_HREF } from "@/data/phone";
 import { usePhoneSettings } from "@/hooks/usePhoneSettings";
+import { MessagingChannels } from "./MessagingChannels";
 import { MissedCallText } from "./MissedCallText";
 import { OwnNumber } from "./OwnNumber";
 import { PhoneFields } from "./PhoneFields";
@@ -38,8 +39,8 @@ export function PhoneSettings() {
           <h2 className="text-lg font-semibold">Phone</h2>
           <p className="text-sm text-muted">
             {agent.name} picks up your calls, answers from its <Link href={knowledgeHref(agent.id)} className="text-accent hover:underline">Knowledge</Link>,
-            books appointments and takes messages — and calls customers when you ask it to in chat. Every call lands in{" "}
-            <Link href={CALLS_HREF} className="text-accent hover:underline">Records › Calls</Link> with a transcript.
+            books appointments and takes messages, answers texts and WhatsApp on the same number, and calls customers when you ask
+            it to in chat. Every call lands in <Link href={CALLS_HREF} className="text-accent hover:underline">Records › Calls</Link> with a transcript.
           </p>
           <p className="font-mono text-xs text-muted">
             {perMinute} tokens a minute (US${(perMinute / 4000).toFixed(2)}){line ? ` · ${line.callsToday} calls today · ${line.minutesMonth} min this month` : ""}
@@ -51,6 +52,7 @@ export function PhoneSettings() {
       {!s.ready && <Alert>Phone calls aren&apos;t switched on for this server yet.</Alert>}
       {(state.error || line?.lastError) && <Alert>{state.error || line?.lastError}</Alert>}
       <PhoneFields state={state} agentName={agent.name} agentId={agent.id} />
+      <MessagingChannels state={state} agentName={agent.name} />
       <MissedCallText state={state} agentName={agent.name} />
       {line?.phoneNumber && <OwnNumber key={line.phoneNumber} agentId={agent.id} line={line} />}
       <PhoneTestCall agentId={agent.id} agentName={agent.name} disabled={!line?.isActive || state.dirty} />

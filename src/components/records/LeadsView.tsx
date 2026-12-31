@@ -5,6 +5,7 @@ import Link from "next/link";
 import { UserRound } from "lucide-react";
 import type { Column } from "@/components/ui/DataTable";
 import { Select } from "@/components/ui/Select";
+import { customerHref } from "@/data/conversations";
 import { useAsync } from "@/hooks/useAsync";
 import { statusLabel } from "@/lib/records/status";
 import { fetchLeads } from "@/services/leads";
@@ -62,6 +63,7 @@ export function LeadsView() {
         rows={{ ...state, data: leads }}
         columns={columns}
         rowKey={(lead) => lead.id}
+        rowHref={(lead) => customerHref(lead.id)}
         matches={leadMatches}
         searchPlaceholder="Search by name, email, phone or website"
         toolbar={

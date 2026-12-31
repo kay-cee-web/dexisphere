@@ -13,6 +13,8 @@ type CategoryTableProps = {
   errors: Record<string, string>;
   /** False for a mailbox that can only save drafts. */
   canSend: boolean;
+  /** Per-category sending only counts when the mailbox replies per category. */
+  perCategory: boolean;
   onChange: (index: number, changes: Partial<FormCategory>) => void;
   onAdd: () => void;
   onRemove: (index: number) => void;
@@ -25,7 +27,7 @@ const COLUMNS = "md:grid-cols-[11rem_minmax(0,1fr)_5.5rem_5.5rem_7rem_2rem]";
  * sorted into; sending on its own needs a draft to send. Only the user's own
  * categories can be removed — the six defaults switch off instead.
  */
-export function CategoryTable({ categories, errors, canSend, onChange, onAdd, onRemove }: CategoryTableProps) {
+export function CategoryTable({ categories, errors, canSend, perCategory, onChange, onAdd, onRemove }: CategoryTableProps) {
   const full = categories.length >= MAX_CATEGORIES;
 
   return (
@@ -77,9 +79,9 @@ export function CategoryTable({ categories, errors, canSend, onChange, onAdd, on
               <Checkbox
                 id={`${id}-send`}
                 label={<span className="md:sr-only">Send on its own</span>}
-                checked={category.autoSend && canSend}
-                disabled={!canSend || !category.enabled || !category.draft}
-                title={canSend ? undefined : "Add an SMTP server below to send"}
+                checked={category.autoSend && canSend && perCategory}
+                disabled={!canSend || !perCategory || !category.enabled || !category.draft}
+                title={!canSend ? "Add an SMTP server below to send" : perCategory ? undefined : "Pick “Choose per category” above to set this"}
                 onChange={(e) => onChange(index, { autoSend: e.target.checked })}
               />
               {category.custom ? (

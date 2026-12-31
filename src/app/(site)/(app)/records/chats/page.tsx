@@ -1,18 +1,10 @@
-import type { Metadata } from "next";
-import { Suspense } from "react";
-import { ChatsView } from "@/components/records/ChatsView";
-import { pageMetadata } from "@/lib/seo/site";
+import { redirect } from "next/navigation";
 
-export const metadata: Metadata = pageMetadata({
-  title: "Chats",
-  description: "Conversations visitors had with your agents on your website.",
-  path: "/records/chats",
-});
-
-export default function RecordChatsPage() {
-  return (
-    <Suspense>
-      <ChatsView />
-    </Suspense>
-  );
+/** Records › Chats became Records › Inbox (2026-12-31); old links keep their `?chat=`. */
+export default async function RecordChatsPage({ searchParams }: PageProps<"/records/chats">) {
+  const query = new URLSearchParams();
+  for (const [key, value] of Object.entries(await searchParams)) {
+    if (typeof value === "string") query.set(key, value);
+  }
+  redirect(`/records/inbox${query.size ? `?${query}` : ""}`);
 }

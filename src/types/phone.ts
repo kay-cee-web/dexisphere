@@ -22,6 +22,13 @@ export type PhoneLine = {
   textBack: boolean;
   /** The owner's own wording; empty = the default. `{agent}` becomes the agent's name. */
   textBackMessage: string;
+  /** The agent answers texts to this number (Records › Inbox). */
+  answerTexts: boolean;
+  /** …and WhatsApp, when the number is a WhatsApp sender in Twilio. */
+  answerWhatsapp: boolean;
+  /** Why texts or WhatsApp couldn't be switched on, in the backend's words. */
+  messagingError: string;
+  conversations: number;
   lastError: string;
   callsToday: number;
   minutesMonth: number;
@@ -30,7 +37,8 @@ export type PhoneLine = {
 /** What the settings form edits. */
 export type PhoneInput = Pick<
   PhoneLine,
-  "isActive" | "senderId" | "phoneNumberId" | "answerCalls" | "greeting" | "voice" | "transferTo" | "canBook" | "maxMinutes" | "textBack" | "textBackMessage"
+  | "isActive" | "senderId" | "phoneNumberId" | "answerCalls" | "greeting" | "voice" | "transferTo" | "canBook" | "maxMinutes"
+  | "textBack" | "textBackMessage" | "answerTexts" | "answerWhatsapp"
 >;
 
 export type PhoneSettings = {

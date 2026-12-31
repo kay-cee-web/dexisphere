@@ -12,6 +12,7 @@ import { useAsync } from "@/hooks/useAsync";
 import { extractApiError, fieldErrors } from "@/lib/api/errors";
 import { createMailbox, fetchMailboxProviders, type MailboxInput } from "@/services/mailboxes";
 import { MailboxProviderHelp } from "./MailboxProviderHelp";
+import { MailboxSignIn } from "./MailboxSignIn";
 import { MailboxServerFields } from "./MailboxServerFields";
 
 type Values = Required<Omit<MailboxInput, "validate_cert">> & { selfSigned: boolean };
@@ -22,7 +23,7 @@ const EMPTY: Values = {
 
 /**
  * Connect a mailbox for reading: pick the provider, then an address and an
- * app password. The backend logs in before it saves, so a success here is a
+ * app password (Outlook signs in with Microsoft instead, `MailboxSignIn`). The backend logs in before it saves, so a success here is a
  * mailbox that already works.
  */
 export function MailboxModal({ onClose, onConnected }: { onClose: () => void; onConnected: () => void }) {
@@ -81,18 +82,24 @@ export function MailboxModal({ onClose, onConnected }: { onClose: () => void; on
               {list.map((p) => <option key={p.key} value={p.key}>{p.name}</option>)}
             </Select>
           </Field>
-          <MailboxProviderHelp provider={provider} />
-          <TextField id="mailbox-email" label="Email address" type="email" autoComplete="off" error={errors.email}
-            value={values.email} onChange={(e) => set("email", e.target.value)} placeholder="you@company.com" />
-          {/* "new-password": Chrome ignores "off" and fills the account's own login in here. */}
-          <PasswordField id="mailbox-password" label={custom ? "Password" : "App password"} autoComplete="new-password"
-            error={errors.password} value={values.password} onChange={(e) => set("password", e.target.value)}
-            hint={custom ? undefined : "Paste it as shown. Spaces are fine."} />
-          {custom && <MailboxServerFields values={values} errors={errors} set={set} />}
-          <div className="flex justify-end gap-2 pt-1">
-            <Button variant="ghost" onClick={onClose}>Cancel</Button>
-            <Button type="submit" loading={saving}>{saving ? "Testing the login…" : "Connect mailbox"}</Button>
-          </div>
+          {provider.oauth ? (
+            <MailboxSignIn provider={provider} onConnected={onConnected} onClose={onClose} />
+          ) : (
+            <>
+            <MailboxProviderHelp provider={provider} />
+            <TextField id="mailbox-email" label="Email address" type="email" autoComplete="off" error={errors.email}
+              value={values.email} onChange={(e) => set("email", e.target.value)} placeholder="you@company.com" />
+            {/* "new-password": Chrome ignores "off" and fills the account's own login in here. */}
+            <PasswordField id="mailbox-password" label={custom ? "Password" : "App password"} autoComplete="new-password"
+              error={errors.password} value={values.password} onChange={(e) => set("password", e.target.value)}
+              hint={custom ? undefined : "Paste it as shown. Spaces are fine."} />
+            {custom && <MailboxServerFields values={values} errors={errors} set={set} />}
+            <div className="flex justify-end gap-2 pt-1">
+              <Button variant="ghost" onClick={onClose}>Cancel</Button>
+              <Button type="submit" loading={saving}>{saving ? "Testing the login…" : "Connect mailbox"}</Button>
+            </div>
+            </>
+          )}
         </form>
       )}
     </Modal>

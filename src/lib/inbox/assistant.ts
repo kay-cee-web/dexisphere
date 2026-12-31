@@ -46,6 +46,7 @@ function toSettings(value: unknown): AssistantSettings {
   const row = asRow(value);
   return {
     enabled: toBool(row.enabled, false),
+    replyMode: row.reply_mode === "auto" || row.reply_mode === "custom" ? row.reply_mode : "draft",
     about: toText(row.about),
     tone: toText(row.tone),
     signature: typeof row.signature === "string" ? row.signature : "",
@@ -65,6 +66,7 @@ export function toAssistantMailbox(value: unknown): AssistantMailbox {
     id: toText(row.mailbox_id ?? row.id),
     email: toText(row.email),
     provider: toText(row.provider),
+    authType: row.auth_type === "oauth" ? "oauth" : "password",
     isGmail: toBool(row.is_gmail, false),
     canLabel: toBool(row.can_label, false),
     canSend: toBool(row.can_send, false),

@@ -22,6 +22,9 @@ export type MailboxProvider = {
   helpUrl: string;
   /** Asks for host, port and encryption itself. */
   custom: boolean;
+  /** Connects with a sign-in (Outlook: Microsoft), not an app password; `connect` is its redirect route. */
+  oauth: boolean;
+  connect: string;
 };
 
 export type Mailbox = {
@@ -61,6 +64,8 @@ function toProvider(row: Row, fallbackKey = ""): MailboxProvider {
     steps,
     helpUrl: toText(pickField(row, ["app_password_url", "help_url", "url", "link"])) || linkIn(steps.join(" ")),
     custom: key === CUSTOM_PROVIDER || row.needs === "host" || toBool(row.custom, false),
+    oauth: row.needs === "oauth",
+    connect: toText(row.connect),
   };
 }
 
