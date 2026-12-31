@@ -41,7 +41,7 @@ const NOTES: Partial<Record<PlatformId, Partial<Record<SetupState, string>>>> = 
     shared: "Uses Dexisphere's shared Google Places key, which has a daily limit.",
   },
   google_business: { missing: "Connect Google Business Profile so the agent can read your listings." },
-  calendar: { missing: "Connect Google Calendar or Outlook so the agent can book and check your schedule." },
+  calendar: { missing: "Connect Google Calendar, Outlook or Ebunode Calendar so the agent can book and check your schedule." },
   creativeklux: { missing: "Connect Creativeklux so the agent can design creatives, publish posts and run ads." },
   woxelo: { missing: "Connect Woxelo so the agent can build and change websites, apps and funnels." },
   ebunode: { missing: "Connect Ebunode so the agent can build and publish apps, software and games." },

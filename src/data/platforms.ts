@@ -23,7 +23,7 @@ export const PLATFORMS = {
   sms: { name: "SMS", connectors: ["twilio"] },
   /** Voice calls on the user's own Twilio number (an agent's Settings › Phone, 2026-12-30). */
   phone: { name: "Phone", connectors: ["twilio"] },
-  calendar: { name: "Calendar", connectors: ["calendar", "outlook_mail"] },
+  calendar: { name: "Calendar", connectors: ["calendar", "outlook_mail", "ebunode"] },
   slack: { name: "Slack", connectors: ["slack"] },
   jira: { name: "Jira", connectors: ["jira"] },
   github: { name: "GitHub", connectors: ["github"] },

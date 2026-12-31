@@ -5,15 +5,17 @@ import { ConnectorActions } from "@/components/plugins/ConnectorActions";
 import { ConnectorLogo } from "@/components/plugins/ConnectorLogo";
 import { useConnectorFlows } from "@/components/plugins/ConnectorFlows";
 import { Skeleton } from "@/components/ui/Skeleton";
+import { CALENDARS } from "@/data/calendars";
 import { CONNECTORS_BY_KEY } from "@/data/connectors";
 import type { ConnectionState } from "@/types/connector";
 
 /**
- * The two calendars a notetaker can be pointed at.
+ * The calendars bookings and meetings go on: Google, Outlook and Ebunode
+ * Calendar — the same list (`CALENDARS`) the booking form ticks from.
  *
  * They sit at the top because without one, "cover my upcoming meetings" has
  * nothing to read. One bordered card of hairline rows, the shape settings uses,
- * so it reads as a single prerequisite rather than two floating boxes — and
+ * so it reads as a single prerequisite rather than separate floating boxes — and
  * each row says its own status, which is what fills the space between the name
  * and the button.
  *
@@ -21,8 +23,6 @@ import type { ConnectionState } from "@/types/connector";
  * Plugins and the state refreshes everywhere at once. Needs a
  * `WorkspaceConnectorFlows` above it, which `MeetingsView` mounts.
  */
-const CALENDAR_KEYS = ["calendar", "outlook_mail"];
-
 function statusLine(connection: ConnectionState | undefined): string {
   if (connection?.status === "attention") return connection.detail || "Needs attention";
   if (connection?.status === "connected") return connection.detail || "Connected";
@@ -35,7 +35,7 @@ export function CalendarConnectors() {
 
   return (
     <Rows>
-      {CALENDAR_KEYS.map((key) => {
+      {CALENDARS.map(({ connector: key, label }) => {
         const connector = CONNECTORS_BY_KEY[key];
         if (!connector) return null;
         const connection = connections?.state[key];
@@ -43,7 +43,7 @@ export function CalendarConnectors() {
           <div key={key} className="flex flex-wrap items-center gap-3 px-4 py-3">
             <ConnectorLogo connector={connector} className="size-9 shrink-0 rounded-xl" />
             <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-medium text-ink">{connector.name}</p>
+              <p className="truncate text-sm font-medium text-ink">{label}</p>
               {connections ? (
                 <p className="truncate text-xs text-muted">{statusLine(connection)}</p>
               ) : (
