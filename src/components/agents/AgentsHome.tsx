@@ -2,6 +2,7 @@
 
 import { useSearchParams } from "next/navigation";
 import { HomeHero } from "@/components/home/HomeHero";
+import { BusinessSetupCard } from "@/components/industry/BusinessSetupCard";
 import { LiveActivity } from "@/components/home/LiveActivity";
 import { TeamToday } from "@/components/home/TeamToday";
 import { WaitingForYou } from "@/components/home/WaitingForYou";
@@ -25,6 +26,7 @@ export function AgentsHome() {
 
       {/* The page's full width, in the same container as the Agent hub and Workbench. */}
       <div className="mx-auto grid w-full max-w-400 gap-5 px-4 pb-20 sm:px-8 xl:px-14">
+        <BusinessSetupCard />
         <TeamToday
           counts={briefing.data ? (briefing.data.work.length ? briefing.data.work : briefing.data.pulse) : null}
           countsFailed={briefing.status === "error"}

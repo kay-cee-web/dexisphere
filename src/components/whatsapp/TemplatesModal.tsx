@@ -9,9 +9,12 @@ import { Modal } from "@/components/ui/Modal";
 import { Pill } from "@/components/ui/Pill";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { TEMPLATE_CATEGORIES, TEMPLATE_STATUS_LOOK } from "@/data/whatsapp";
+import { useIndustries } from "@/hooks/useIndustries";
 import { useTemplates } from "@/hooks/useTemplates";
 import { formatDate } from "@/lib/format";
+import type { TemplateSuggestion } from "@/types/industry";
 import type { WhatsappTemplate } from "@/types/whatsapp";
+import { TemplateSuggestions } from "./TemplateSuggestions";
 import { TemplateForm } from "./TemplateForm";
 
 type Props = { agentId: string; onClose: () => void; onChanged?: () => void; startNew?: boolean };
@@ -21,13 +24,21 @@ export function TemplatesModal({ agentId, onClose, onChanged, startNew = false }
   const t = useTemplates(agentId);
   const [adding, setAdding] = useState(startNew);
   const [removing, setRemoving] = useState<WhatsappTemplate | null>(null);
+  const [seed, setSeed] = useState<TemplateSuggestion | null>(null);
+  const { industry } = useIndustries();
   const rows = t.list.data ?? [];
+  // Suggestions for this kind of business that the number doesn't have yet.
+  const ideas = (industry?.templates ?? []).filter((s) => !rows.some((r) => r.name === s.name));
 
   return (
     <Modal open onClose={onClose} size="lg" title={adding ? "New WhatsApp template" : "WhatsApp templates"}
       description={adding ? "Write it once; WhatsApp approves it; then it starts conversations with anyone, any time." : "Approved messages that start a WhatsApp conversation after the 24-hour window, or with someone new."}>
       {adding ? (
+        <div className="grid gap-4">
+        {ideas.length > 0 && <TemplateSuggestions label={industry?.label ?? ""} ideas={ideas} picked={seed?.name ?? ""} onPick={setSeed} />}
         <TemplateForm
+          key={seed?.name ?? "blank"}
+          initial={seed}
           saving={t.saving}
           error={t.error}
           onCancel={() => (rows.length || !startNew ? setAdding(false) : onClose())}
@@ -40,6 +51,7 @@ export function TemplatesModal({ agentId, onClose, onChanged, startNew = false }
             return ok;
           }}
         />
+        </div>
       ) : (
         <div className="grid gap-4">
           <div className="flex justify-end">

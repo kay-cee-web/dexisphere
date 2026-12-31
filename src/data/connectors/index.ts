@@ -1,5 +1,5 @@
 import {
-  Calendar, Contact, FileText, HardDrive, Inbox, Mail, MapPin, MessageCircle, MessageSquare, Send, Sheet, Store, Users,
+  Calendar, Contact, FileText, HardDrive, Inbox, Mail, MapPin, MessageCircle, MessageSquare, Send, Sheet, Store, Users, Video,
 } from "lucide-react";
 import type { Connector, ConnectorCategory } from "@/types/connector";
 import { APP_CONNECTORS } from "./apps";
@@ -21,6 +21,7 @@ export const CONNECTOR_CATEGORIES: { key: ConnectorCategory; label: string; blur
   { key: "apps", label: "Netsprin apps & APIs", blurb: "Paid with your Dexisphere tokens (4,000 = US$1). Each app's own plan limits still apply." },
   { key: "google", label: "Google", blurb: "One sign-in per service, so you share only what you need." },
   { key: "microsoft", label: "Microsoft", blurb: "Mail and calendar for Microsoft accounts." },
+  { key: "meetings", label: "Meetings", blurb: "Video calls made for your bookings, on your own account." },
   { key: "mailbox", label: "Mailbox", blurb: "The read half: replies and anything else in your inbox." },
   { key: "messaging", label: "Messaging", blurb: "Talk to this agent from your phone." },
   { key: "payments", label: "Payments", blurb: "Read-only. Agents see your sales; they can't move money." },
@@ -68,6 +69,10 @@ export const CONNECTORS: Connector[] = [
   {
     key: "outlook_mail", name: "Outlook", category: "microsoft", auth: "oauth", Icon: Mail, logo: "outlook_mail",
     connect: "/connectors/outlook/redirect", description: "Mail and calendar for Microsoft accounts, in one grant.",
+  },
+  {
+    key: "zoom", name: "Zoom", category: "meetings", auth: "oauth", Icon: Video, logo: "zoom",
+    connect: "/connectors/zoom/redirect", description: "A Zoom meeting made for every Zoom booking, on your account.",
   },
   {
     key: "mailbox", name: "Mailbox", category: "mailbox", auth: "api_key", Icon: Inbox, store: "mailboxes",

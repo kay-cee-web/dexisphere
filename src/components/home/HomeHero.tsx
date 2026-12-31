@@ -62,7 +62,7 @@ export function HomeHero({ initialTask }: { initialTask: string }) {
           className="w-full text-left"
         />
 
-        <SuggestionChips onPick={fill} disabled={creating} />
+        <SuggestionChips forBusiness onPick={fill} disabled={creating} />
       </div>
     </section>
   );

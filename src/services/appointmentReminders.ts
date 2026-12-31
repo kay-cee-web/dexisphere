@@ -31,6 +31,7 @@ const toConfig = (d: Row): ReminderConfig => {
     smsFrom: toText(d.sms_from),
     sent30d: toNumber(d.sent_30d),
     connectedCalendars: list(calendars.connected),
+    zoom: { connected: toBool(((d.zoom ?? {}) as Row).connected, false), ready: toBool(((d.zoom ?? {}) as Row).ready, false) },
   };
 };
 

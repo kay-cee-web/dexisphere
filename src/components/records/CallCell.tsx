@@ -11,8 +11,9 @@ const NOTE_WORDS: Record<string, string> = {
 };
 
 /** An appointment's video call: where, the join link, and how its notes are coming along. */
-export function CallCell({ platform, url, notetaker, meeting }: {
+export function CallCell({ platform, url, notetaker, meeting, zoomMade = false }: {
   platform: string;
+  zoomMade?: boolean;
   url: string;
   notetaker: boolean;
   meeting: { status: string; noteId: string } | null;
@@ -20,7 +21,7 @@ export function CallCell({ platform, url, notetaker, meeting }: {
   if (!platform && !url) return <TextCell value="" />;
   const notes = meeting?.status === "done" && meeting.noteId
     ? null
-    : meeting ? NOTE_WORDS[meeting.status] : platform === "ebunode" || notetaker ? "Notes after the call" : "";
+    : meeting ? NOTE_WORDS[meeting.status] : platform === "ebunode" || notetaker ? "Notes after the call" : zoomMade ? "Made on your Zoom" : "";
 
   return (
     <span className="grid gap-0.5 text-sm">

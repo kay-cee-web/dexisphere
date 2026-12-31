@@ -13,6 +13,7 @@ import { useAsync } from "@/hooks/useAsync";
 import { extractApiError } from "@/lib/api/errors";
 import { fetchReminders } from "@/services/appointmentReminders";
 import { createAppointment, type NewAppointment } from "@/services/appointments";
+import { WorkspaceConnectorFlows } from "@/components/plugins/ConnectorFlows";
 import { CalendarPicker } from "./CalendarPicker";
 import { MeetingFields, type MeetingChoice } from "./MeetingFields";
 import { lastNotetakerLanguage } from "@/data/notetakerLanguages";
@@ -28,15 +29,18 @@ export function NewAppointmentModal({ onClose, onBooked }: { onClose: () => void
   return (
     <Modal open onClose={onClose} title="New appointment" description="It goes on the calendars you tick, and the person gets a reminder before it.">
       {config.data ? (
-        <AppointmentForm connected={config.data.connectedCalendars} defaults={config.data.settings.calendars} onClose={onClose} onBooked={onBooked} />
+        // Connecting Zoom in place re-reads the settings, so the form knows a link will be made.
+        <WorkspaceConnectorFlows onChanged={config.reload}>
+          <AppointmentForm connected={config.data.connectedCalendars} defaults={config.data.settings.calendars} zoom={config.data.zoom} onClose={onClose} onBooked={onBooked} />
+        </WorkspaceConnectorFlows>
       ) : config.status === "error" ? <Alert>{config.error}</Alert> : <Skeleton className="h-96" />}
     </Modal>
   );
 }
 
-type FormProps = { connected: string[]; defaults: string[]; onClose: () => void; onBooked: () => void };
+type FormProps = { connected: string[]; defaults: string[]; zoom: { connected: boolean; ready: boolean }; onClose: () => void; onBooked: () => void };
 
-function AppointmentForm({ connected, defaults, onClose, onBooked }: FormProps) {
+function AppointmentForm({ connected, defaults, zoom, onClose, onBooked }: FormProps) {
   const [f, setF] = useState({ title: "", when: "", length: 30, name: "", email: "", phone: "", location: "", notes: "" });
   const [calendars, setCalendars] = useState<string[]>(defaults.filter((c) => connected.includes(c)));
   const [call, setCall] = useState<MeetingChoice>(() => ({ platform: "", url: "", notetaker: false, language: lastNotetakerLanguage() }));
@@ -88,7 +92,7 @@ function AppointmentForm({ connected, defaults, onClose, onBooked }: FormProps) 
         <TextField id="na-email" label="Email" type="email" placeholder="jenna@example.com" value={f.email} onChange={(e) => set("email", e.target.value)} />
         <TextField id="na-phone" label="Phone" inputMode="tel" placeholder="+15125550148" value={f.phone} onChange={(e) => set("phone", e.target.value)} />
       </div>
-      <MeetingFields value={call} onChange={(c) => { setCall(c); setError(""); }} ebunode={connected.includes("ebunode")} googleTicked={calendars.includes("google")} />
+      <MeetingFields value={call} onChange={(c) => { setCall(c); setError(""); }} ebunode={connected.includes("ebunode")} googleTicked={calendars.includes("google")} zoom={zoom} />
       {!call.platform && <TextField id="na-where" label="Where" placeholder="1204 Elm St, Austin" value={f.location} onChange={(e) => set("location", e.target.value)} />}
       <div className="grid gap-1.5">
         <label htmlFor="na-notes" className="text-sm font-medium text-ink">Notes</label>

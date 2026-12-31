@@ -34,7 +34,7 @@ const columns: Column<Appointment>[] = [
   { key: "duration", header: "Length", numeric: true, wide: true, cell: (a) => <TextCell value={a.durationMinutes && `${a.durationMinutes} min`} /> },
   { key: "attendee", header: "Attendee", cell: (a) => <StackCell primary={a.attendeeName || a.attendeeEmail || "—"} secondary={a.attendeeName && a.attendeeEmail} /> },
   { key: "status", header: "Status", cell: (a) => <StatusCell status={a.status} /> },
-  { key: "call", header: "Call", wide: true, cell: (a) => <CallCell platform={a.meetingPlatform} url={a.meetingUrl} notetaker={a.notetaker} meeting={a.meeting} /> },
+  { key: "call", header: "Call", wide: true, cell: (a) => <CallCell platform={a.meetingPlatform} url={a.meetingUrl} zoomMade={a.zoomMade} notetaker={a.notetaker} meeting={a.meeting} /> },
   { key: "calendars", header: "Calendars", wide: true, cell: (a) => <CalendarsCell on={a.calendarsOn} /> },
   {
     key: "reminder",

@@ -11,18 +11,19 @@ import { TextField } from "@/components/ui/TextField";
 import { Textarea } from "@/components/ui/Textarea";
 import { TEMPLATE_CATEGORIES, TEMPLATE_LANGUAGES, TEMPLATE_STARTER } from "@/data/whatsapp";
 import { templateName, templateProblems, variablesOf } from "@/lib/whatsapp/normalize";
+import type { TemplateSuggestion } from "@/types/industry";
 import type { TemplateCategory, TemplateInput } from "@/types/whatsapp";
 import { TemplatePreview } from "./TemplatePreview";
 
-type Props = { saving: boolean; error: string; onSubmit: (input: TemplateInput) => Promise<boolean>; onCancel: () => void };
+type Props = { saving: boolean; error: string; onSubmit: (input: TemplateInput) => Promise<boolean>; onCancel: () => void; initial?: TemplateSuggestion | null };
 
 /** A new template: what it says (with {{1}} variables and their examples), its category and language, checked live against WhatsApp's rules. */
-export function TemplateForm({ saving, error, onSubmit, onCancel }: Props) {
-  const [label, setLabel] = useState("");
-  const [category, setCategory] = useState<TemplateCategory>("utility");
+export function TemplateForm({ saving, error, onSubmit, onCancel, initial }: Props) {
+  const [label, setLabel] = useState(initial ? initial.name.replace(/_/g, " ") : "");
+  const [category, setCategory] = useState<TemplateCategory>(initial?.category ?? "utility");
   const [language, setLanguage] = useState("en");
-  const [body, setBody] = useState(TEMPLATE_STARTER);
-  const [samples, setSamples] = useState<Record<string, string>>({ "1": "Sarah" });
+  const [body, setBody] = useState(initial?.body ?? TEMPLATE_STARTER);
+  const [samples, setSamples] = useState<Record<string, string>>(initial?.samples ?? { "1": "Sarah" });
   const box = useRef<HTMLTextAreaElement>(null);
   const vars = variablesOf(body);
   const problems = templateProblems(body, samples);

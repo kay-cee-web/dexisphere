@@ -23,4 +23,6 @@ export type ReminderConfig = {
   sent30d: number;
   /** The calendars the workspace has connected (google, outlook, ebunode). */
   connectedCalendars: string[];
+  /** Zoom bookings with no link get a meeting made on the owner's Zoom once it's connected; `ready` = the server has a Zoom app. */
+  zoom: { connected: boolean; ready: boolean };
 };

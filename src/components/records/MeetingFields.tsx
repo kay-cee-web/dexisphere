@@ -4,6 +4,7 @@ import { Select } from "@/components/ui/Select";
 import { TextField } from "@/components/ui/TextField";
 import { NotetakerLanguage } from "@/components/meetings/NotetakerLanguage";
 import { MEETING_PLATFORMS, NOTETAKER_PLATFORMS, type MeetingPlatform } from "@/data/meetingPlatforms";
+import { ZoomConnectRow } from "./ZoomConnectRow";
 
 export type MeetingChoice = { platform: MeetingPlatform; url: string; notetaker: boolean; language: string };
 
@@ -14,10 +15,12 @@ type Props = {
   ebunode: boolean;
   /** Google Calendar is ticked for this booking, so a Meet link can be made there. */
   googleTicked: boolean;
+  /** Zoom signed in: a Zoom booking with no link gets a meeting made on that account. */
+  zoom?: { connected: boolean; ready: boolean };
 };
 
-/** The call behind a booking: Zoom, Meet, Teams or an Ebunode room, and Ebunode's note taker. */
-export function MeetingFields({ value, onChange, ebunode, googleTicked }: Props) {
+/** The call behind a booking: Zoom (made on their account once connected), Meet, Teams or an Ebunode room, and Ebunode's note taker. */
+export function MeetingFields({ value, onChange, ebunode, googleTicked, zoom }: Props) {
   const set = (patch: Partial<MeetingChoice>) => onChange({ ...value, ...patch });
   const { platform } = value;
   const canTakeNotes = NOTETAKER_PLATFORMS.includes(platform);
@@ -36,14 +39,15 @@ export function MeetingFields({ value, onChange, ebunode, googleTicked }: Props)
         {platform && platform !== "ebunode" && (
           <TextField
             id="na-link"
-            label={platform === "google_meet" ? "Meet link (optional)" : "Meeting link"}
+            label={platform === "google_meet" ? "Meet link (optional)" : platform === "zoom" && zoom?.connected ? "Zoom link (optional)" : "Meeting link"}
             placeholder={platform === "zoom" ? "https://us02web.zoom.us/j/…" : platform === "teams" ? "https://teams.microsoft.com/l/meetup-join/…" : "https://meet.google.com/…"}
             value={value.url}
             onChange={(e) => set({ url: e.target.value })}
           />
         )}
       </div>
-      {hintFor(platform, value.url, googleTicked) && <p className="text-xs text-muted">{hintFor(platform, value.url, googleTicked)}</p>}
+      {hintFor(platform, value.url, googleTicked, zoom?.connected ?? false) && <p className="text-xs text-muted">{hintFor(platform, value.url, googleTicked, zoom?.connected ?? false)}</p>}
+      {platform === "zoom" && zoom?.ready && !zoom.connected && !value.url.trim() && <ZoomConnectRow />}
       {canTakeNotes && (
         <label className="flex items-start gap-2.5 rounded-xl border border-line bg-raised/40 p-3">
           <input type="checkbox" className="mt-0.5" checked={value.notetaker} onChange={(e) => set({ notetaker: e.target.checked })} />
@@ -60,7 +64,8 @@ export function MeetingFields({ value, onChange, ebunode, googleTicked }: Props)
   );
 }
 
-function hintFor(platform: MeetingPlatform, url: string, googleTicked: boolean): string {
+function hintFor(platform: MeetingPlatform, url: string, googleTicked: boolean, zoomConnected: boolean): string {
+  if (platform === "zoom" && zoomConnected && !url.trim()) return "Leave it empty and a Zoom meeting is made on your account when you book. Moving the booking moves the meeting; cancelling ends it.";
   if (platform === "ebunode") return "Ebunode makes the room and its link goes on every calendar you tick. Ebunode writes the notes after the call.";
   if (platform === "google_meet" && !url.trim()) {
     return googleTicked ? "A Meet link is made on your Google Calendar when you book." : "Tick Google Calendar below to have a Meet link made, or paste one.";

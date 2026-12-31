@@ -71,6 +71,8 @@ export type Appointment = {
   calendarsOn: string[];
   /** The call: zoom, google_meet, teams, ebunode or "", its link, and whether Ebunode's note taker joins. */
   meetingPlatform: string;
+  /** The Zoom meeting was made on the owner's Zoom account (not a pasted link). */
+  zoomMade: boolean;
   meetingUrl: string;
   notetaker: boolean;
   /** The call's notes record once one exists: its status and the note it wrote. */

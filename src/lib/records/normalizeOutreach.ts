@@ -1,4 +1,4 @@
-import { toMaybeNumber, toText } from "@/lib/api/pick";
+import { toBool, toMaybeNumber, toText } from "@/lib/api/pick";
 import type { Appointment, EmailCampaign, SmsCampaign, SmsLog, WhatsAppCampaign } from "@/types/records";
 
 type Row = Record<string, unknown>;
@@ -31,6 +31,7 @@ export function normalizeAppointment(row: Row): Appointment {
     calendars: (Array.isArray(row.calendars) ? row.calendars : []).map(toText).filter(Boolean),
     calendarsOn: (Array.isArray(row.calendars_on) ? row.calendars_on : []).map(toText).filter(Boolean),
     meetingPlatform: toText(row.meeting_platform),
+    zoomMade: toBool(row.zoom_made, false),
     meetingUrl: toText(row.meeting_url),
     notetaker: row.notetaker === true || row.notetaker === 1 || row.notetaker === "1",
     meeting: row.meeting && typeof row.meeting === "object"
