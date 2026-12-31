@@ -1,7 +1,8 @@
 /**
  * Where an appointment's call happens (backend 2026-12-30). Zoom and Teams take
  * a pasted link; Google Meet is made on Google Calendar when no link is pasted;
- * Ebunode holds the room itself. Ebunode's note taker can join Zoom, Meet and
+ * an Ebunode room is held on the user's own Ebunode account. The note taker
+ * (Dexisphere's own, run by Ebunode like Skribby before it) joins Zoom, Meet and
  * Teams calls; an Ebunode room writes its own notes. Either way the notes land
  * in Notes and the user's own action items in Tasks.
  */

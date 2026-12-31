@@ -9,7 +9,7 @@ export type MeetingChoice = { platform: MeetingPlatform; url: string; notetaker:
 type Props = {
   value: MeetingChoice;
   onChange: (next: MeetingChoice) => void;
-  /** Ebunode is connected: its room and note taker can be offered. */
+  /** Ebunode is connected: an Ebunode room (on the user's own account) can be offered. */
   ebunode: boolean;
   /** Google Calendar is ticked for this booking, so a Meet link can be made there. */
   googleTicked: boolean;
@@ -45,13 +45,11 @@ export function MeetingFields({ value, onChange, ebunode, googleTicked }: Props)
       {hintFor(platform, value.url, googleTicked) && <p className="text-xs text-muted">{hintFor(platform, value.url, googleTicked)}</p>}
       {canTakeNotes && (
         <label className="flex items-start gap-2.5 rounded-xl border border-line bg-raised/40 p-3">
-          <input type="checkbox" className="mt-0.5" checked={value.notetaker} disabled={!ebunode} onChange={(e) => set({ notetaker: e.target.checked })} />
+          <input type="checkbox" className="mt-0.5" checked={value.notetaker} onChange={(e) => set({ notetaker: e.target.checked })} />
           <span className="grid gap-0.5 text-sm">
-            <span className="font-medium text-ink">Send Ebunode&apos;s note taker</span>
+            <span className="font-medium text-ink">Send the note taker</span>
             <span className="text-xs text-muted">
-              {ebunode
-                ? "It joins the call, and everyone sees it. The notes land in Notes and your action items in Tasks. Minutes come from your Ebunode plan."
-                : "Connect Ebunode in Plugins to send its note taker."}
+              It joins the call, and everyone sees it. The notes land in Notes and your action items in Tasks. 300 free minutes a month, then tokens per recorded hour.
             </span>
           </span>
         </label>
