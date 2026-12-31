@@ -11,6 +11,8 @@ const HINT: Record<ChatChannel, string> = {
   web: "They see it in the chat on your site.",
   sms: "Sent as a text from the agent's number.",
   whatsapp: "Sent on WhatsApp from the agent's number. More than 24 hours after their last message, WhatsApp won't deliver a free reply.",
+  messenger: "Sent from your Facebook Page. Messenger takes a person's reply up to 7 days after their last message.",
+  instagram: "Sent from your Instagram account. Instagram takes a person's reply up to 7 days after their last message.",
 };
 
 type Props = { channel: ChatChannel; name: string; sending: boolean; onSend: (text: string) => Promise<boolean> };

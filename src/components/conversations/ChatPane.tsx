@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { Bot, Globe, Mail, Phone, Trash2, UserRound } from "lucide-react";
 import { Button } from "@/components/ui/Button";
@@ -10,7 +11,7 @@ import { ChatTranscript } from "@/components/websiteChat/ChatTranscript";
 import { CHANNEL_LOOK, customerHref } from "@/data/conversations";
 import { STATUS_LOOK } from "@/data/websiteChat";
 import { useChatThread } from "@/hooks/useChatThread";
-import { visitorOf } from "@/lib/websiteChat/normalize";
+import { isMetaChannel, visitorOf } from "@/lib/websiteChat/normalize";
 import { ChannelAvatar } from "./ChannelAvatar";
 import { PaneSkeleton } from "./PaneSkeleton";
 import { ReachActions } from "./reach/ReachActions";
@@ -39,7 +40,13 @@ export function ChatPane({ chatId, onChanged, onClosed, onOpen, back }: Props) {
   const look = CHANNEL_LOOK[chat.channel];
   const status = STATUS_LOOK[chat.status];
   const name = visitorOf(chat);
-  const contact = { name: chat.visitorName || "", phone: chat.contact || "", email: chat.visitorEmail || "", leadId: chat.leadId || "" };
+  const meta = isMetaChannel(chat.channel) ? (chat.channel as "messenger" | "instagram") : undefined;
+  // On Messenger and Instagram the contact is Meta's id for them: only a phone they gave can be called or texted.
+  const phone = meta ? chat.visitorPhone : chat.contact;
+  const to = meta && chat.page ? (meta === "instagram" && chat.page.instagram ? ` to @${chat.page.instagram}` : ` to ${chat.page.name}`) : chat.lineNumber ? ` to ${chat.lineNumber}` : "";
+  // The server answers no window once it has shut (24 hours on WhatsApp, 7 days for a person on Messenger and Instagram).
+  const windowShut = (meta || chat.channel === "whatsapp") && Boolean(thread.data) && !thread.data?.windowUntil;
+  const contact = { name: chat.visitorName || "", phone: phone || "", email: chat.visitorEmail || "", leadId: chat.leadId || "" };
   const historyLink = chat.leadId && (
     <Link href={customerHref(chat.leadId)} className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-line px-3 text-xs text-ink hover:border-faint">
       <UserRound className="size-3.5" aria-hidden />
@@ -56,8 +63,8 @@ export function ChatPane({ chatId, onChanged, onClosed, onOpen, back }: Props) {
           <div className="grid min-w-0 flex-1 gap-0.5">
             <h2 className="truncate text-base font-semibold text-ink">{name}</h2>
             <p className="flex min-w-0 items-center gap-1 text-xs text-muted">
-              <look.icon className="size-3.5 shrink-0" aria-hidden />
-              <span className="truncate">{look.label}{chat.lineNumber && ` to ${chat.lineNumber}`}{chat.agentName && ` · ${chat.agentName}`}</span>
+              {look.logo ? <Image src={`/logos/${look.logo}.svg`} alt="" width={13} height={13} className="shrink-0" /> : <look.icon className="size-3.5 shrink-0" aria-hidden />}
+              <span className="truncate">{look.label}{to}{chat.agentName && ` · ${chat.agentName}`}</span>
             </p>
           </div>
           <div className="hidden items-center gap-2 sm:flex">
@@ -68,7 +75,7 @@ export function ChatPane({ chatId, onChanged, onClosed, onOpen, back }: Props) {
         </div>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-muted">
           <span className="sm:hidden"><Pill tone={status.tone} dot>{status.label}</Pill></span>
-          {chat.contact && <span className="inline-flex items-center gap-1 font-mono"><Phone className="size-3.5" aria-hidden />{chat.contact}</span>}
+          {phone && <span className="inline-flex items-center gap-1 font-mono"><Phone className="size-3.5" aria-hidden />{phone}</span>}
           {chat.visitorEmail && <span className="inline-flex min-w-0 items-center gap-1"><Mail className="size-3.5 shrink-0" aria-hidden /><span className="truncate">{chat.visitorEmail}</span></span>}
           {chat.site && <span className="inline-flex items-center gap-1"><Globe className="size-3.5" aria-hidden />{chat.site}</span>}
           <span className="flex items-center gap-2 sm:hidden"><ReachActions contact={contact} onOpened={onOpen} />{historyLink}</span>
@@ -88,9 +95,7 @@ export function ChatPane({ chatId, onChanged, onClosed, onOpen, back }: Props) {
       />
 
       <div className="grid gap-3 border-t border-line p-5">
-        {chat.channel === "whatsapp" && !thread.data?.windowUntil && (
-          <WindowClosed name={chat.visitorName || name} onTemplate={() => setTemplate(true)} />
-        )}
+        {windowShut && <WindowClosed name={chat.visitorName || name} meta={meta} onTemplate={meta ? undefined : () => setTemplate(true)} />}
         <ReplyBox channel={chat.channel} name={name} sending={sending} onSend={reply} />
         <div className="flex flex-wrap items-center gap-1">
           {(chat.status === "waiting" || chat.status === "human") && (

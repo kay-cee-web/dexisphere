@@ -10,7 +10,7 @@ const hex = (v: unknown) => (/^#[0-9a-f]{6}$/i.test(toText(v)) ? toText(v) : DEF
 const ASK: AskEmail[] = ["none", "optional", "required"];
 const STATUSES: ChatStatus[] = ["open", "waiting", "human", "closed"];
 const ROLES: ChatRole[] = ["visitor", "agent", "owner"];
-const CHANNELS: ChatChannel[] = ["web", "sms", "whatsapp"];
+const CHANNELS: ChatChannel[] = ["web", "sms", "whatsapp", "messenger", "instagram"];
 const DELIVERY: DeliveryStatus[] = ["sent", "delivered", "read", "failed"];
 
 export function normalizeWebsiteChat(raw: unknown, defaults?: unknown): WebsiteChat {
@@ -65,6 +65,7 @@ export function normalizeChat(raw: unknown): VisitorChat {
     channel: oneOf(r.channel, CHANNELS, "web"),
     contact: toText(r.contact),
     lineNumber: toText(r.line_number),
+    page: r.page ? { name: toText(rowOf(r.page).name), instagram: toText(rowOf(r.page).instagram) } : null,
     status: oneOf(r.status, STATUSES, "open"),
     visitorName: toText(r.visitor_name),
     visitorEmail: toText(r.visitor_email),
@@ -96,4 +97,8 @@ export function normalizeConfig(raw: unknown): WidgetConfig {
 }
 
 /** Who a chat is with, for lists and headings. */
-export const visitorOf = (c: Pick<VisitorChat, "visitorName" | "visitorEmail" | "contact">) => c.visitorName || c.visitorEmail || c.contact || "Visitor";
+export const visitorOf = (c: Pick<VisitorChat, "visitorName" | "visitorEmail" | "contact"> & { channel?: VisitorChat["channel"] }) =>
+  c.visitorName || c.visitorEmail || (isMetaChannel(c.channel) ? (c.channel === "instagram" ? "Instagram customer" : "Messenger customer") : c.contact || "Visitor");
+
+/** Messenger and Instagram: their `contact` is Meta's id for the person, not something to show or dial. */
+export const isMetaChannel = (channel?: string) => channel === "messenger" || channel === "instagram";

@@ -1,15 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { Bell, Code2, CreditCard, Inbox, KeyRound, Mail, Palette, SlidersHorizontal, Store, UserRound, Users, type LucideIcon } from "lucide-react";
+import { Bell, Code2, CreditCard, Inbox, KeyRound, Mail, MessageCircleMore, Palette, SlidersHorizontal, Store, UserRound, Users, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { WorkspaceMark } from "@/components/workspaces/WorkspaceMark";
 
 export type SectionId =
-  | "workspace" | "business" | "members" | "allocation" | "plan" | "keys" | "developers" | "mailboxes" | "inbox" | "personal" | "notifications" | "appearance";
+  | "workspace" | "business" | "members" | "allocation" | "plan" | "keys" | "developers" | "mailboxes" | "inbox" | "social" | "personal" | "notifications" | "appearance";
 
 export const SECTION_IDS: SectionId[] = [
-  "workspace", "business", "members", "allocation", "plan", "keys", "developers", "mailboxes", "inbox", "personal", "notifications", "appearance",
+  "workspace", "business", "members", "allocation", "plan", "keys", "developers", "mailboxes", "inbox", "social", "personal", "notifications", "appearance",
 ];
 
 export const sectionHref = (id: SectionId) => `/settings?section=${id}`;
@@ -29,6 +29,7 @@ const GROUPS: { heading: string; items: Item[] }[] = [
       { id: "developers", label: "Developers", Icon: Code2 },
       { id: "mailboxes", label: "Mailboxes", Icon: Mail },
       { id: "inbox", label: "Inbox assistant", Icon: Inbox },
+      { id: "social", label: "Messenger & Instagram", Icon: MessageCircleMore },
     ],
   },
   {

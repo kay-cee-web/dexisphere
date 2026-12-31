@@ -1,4 +1,4 @@
-import { AtSign, Calendar, CreditCard, FileText, Globe, Mail, MessageCircle, MessageSquareText, Phone, Repeat, StickyNote, type LucideIcon } from "lucide-react";
+import { AtSign, Calendar, Camera, CreditCard, FileText, Globe, Mail, MessageCircle, MessageCircleMore, MessageSquareText, Phone, Repeat, StickyNote, type LucideIcon } from "lucide-react";
 import type { HistoryEventType, InboxChannel, InboxTab, ReachKind } from "@/types/conversations";
 
 /** Records › Inbox: website chat, texts, WhatsApp and calls in one list. */
@@ -19,10 +19,13 @@ export const customerHref = (leadId: string) => `/records/customers/${encodeURIC
 export const INBOX_POLL_MS = 15000;
 export const INBOX_PAGE = 30;
 
-export const CHANNEL_LOOK: Record<InboxChannel, { label: string; short: string; icon: LucideIcon }> = {
+/** `logo` (in public/logos) replaces the icon on the avatar badge, for channels with a brand of their own. */
+export const CHANNEL_LOOK: Record<InboxChannel, { label: string; short: string; icon: LucideIcon; logo?: string }> = {
   web: { label: "Website chat", short: "Website", icon: Globe },
   sms: { label: "Text message", short: "Text", icon: MessageSquareText },
   whatsapp: { label: "WhatsApp", short: "WhatsApp", icon: MessageCircle },
+  messenger: { label: "Messenger", short: "Messenger", icon: MessageCircleMore, logo: "messenger" },
+  instagram: { label: "Instagram", short: "Instagram", icon: Camera, logo: "instagram_dm" },
   call: { label: "Phone call", short: "Call", icon: Phone },
   email: { label: "Email", short: "Email", icon: AtSign },
 };
@@ -34,6 +37,8 @@ export const INBOX_TABS: { value: InboxTab; label: string; count?: "waiting" | I
   { value: "web", label: "Website", count: "web" },
   { value: "sms", label: "Texts", count: "sms" },
   { value: "whatsapp", label: "WhatsApp", count: "whatsapp" },
+  { value: "messenger", label: "Messenger", count: "messenger" },
+  { value: "instagram", label: "Instagram", count: "instagram" },
   { value: "call", label: "Calls", count: "call" },
 ];
 

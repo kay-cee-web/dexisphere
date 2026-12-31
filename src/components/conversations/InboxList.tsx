@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { Inbox, Search } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
@@ -67,8 +68,11 @@ export function InboxList({ inbox, selected, onOpen, className }: Props) {
             <p className="max-w-[34ch] text-xs text-muted">
               {inbox.searching
                 ? "Try a name, an email or the last digits of a number."
-                : "Website chats, texts, WhatsApp messages and calls your agents handle show up here as they happen."}
+                : "Website chats, texts, WhatsApp, Messenger and Instagram messages and calls your agents handle show up here as they happen."}
             </p>
+            {!inbox.searching && (inbox.tab === "messenger" || inbox.tab === "instagram") && (
+              <Link href="/settings?section=social" className="mt-1 text-xs font-medium text-accent hover:underline">Connect your Facebook Page</Link>
+            )}
           </div>
         )}
         {items && items.length > 0 && (

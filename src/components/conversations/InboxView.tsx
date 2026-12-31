@@ -50,8 +50,8 @@ export function InboxView() {
         <div className="grid gap-1">
           <h2 className="font-sans text-lg font-medium tracking-normal text-ink">Inbox</h2>
           <p className="max-w-[72ch] text-sm text-muted">
-            Email, website chats, texts, WhatsApp and calls your agents handle, in one place.
-            {inbox.counts.waiting ? ` ${inbox.counts.waiting} waiting for you.` : ""} Connect a mailbox in Settings › Mailboxes, texts and WhatsApp in an agent&apos;s Settings › Phone.
+            Email, website chats, texts, WhatsApp, Messenger, Instagram and calls your agents handle, in one place.
+            {inbox.counts.waiting ? ` ${inbox.counts.waiting} waiting for you.` : ""} Connect a mailbox in Settings › Mailboxes, texts and WhatsApp in an agent&apos;s Settings › Phone, Messenger and Instagram in Settings › Messenger &amp; Instagram.
           </p>
         </div>
       </div>

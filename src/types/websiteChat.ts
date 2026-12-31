@@ -36,8 +36,8 @@ export type DeliveryStatus = "" | "sent" | "delivered" | "read" | "failed";
 
 export type ChatMessage = { id: string; role: ChatRole; text: string; at: string; status: DeliveryStatus; error: string };
 
-/** web = the website chat; sms and whatsapp = the agent's phone line, one thread per customer number. */
-export type ChatChannel = "web" | "sms" | "whatsapp";
+/** web = the website chat; sms and whatsapp = the agent's phone line, one thread per customer number; messenger and instagram = a Facebook Page. */
+export type ChatChannel = "web" | "sms" | "whatsapp" | "messenger" | "instagram";
 
 /** One customer conversation (`/widget-chats`): a website chat, or a text or WhatsApp thread. */
 export type VisitorChat = {
@@ -49,6 +49,8 @@ export type VisitorChat = {
   contact: string;
   /** The agent's number the thread runs on. */
   lineNumber: string;
+  /** Messenger and Instagram: the Facebook Page (and its Instagram account) it came to. `contact` is then Meta's id for them, never shown. */
+  page: { name: string; instagram: string } | null;
   status: ChatStatus;
   visitorName: string;
   visitorEmail: string;
