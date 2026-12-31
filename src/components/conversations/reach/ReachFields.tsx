@@ -11,6 +11,7 @@ import { smsParts } from "@/lib/conversations/reach";
 import type { ReachState } from "@/hooks/useReach";
 import type { CampaignSender } from "@/types/campaigns";
 import type { ReachContact } from "@/types/conversations";
+import { ReachWhatsapp } from "./ReachWhatsapp";
 
 type Props = { state: ReachState; contact: ReachContact; senders: CampaignSender[] };
 
@@ -63,6 +64,8 @@ export function ReachFields({ state, contact, senders }: Props) {
             placeholder={`Tell ${name} their refund went out today, and ask if they'd like to rebook for Saturday afternoon.`}
           />
         </Field>
+      ) : kind === "whatsapp" ? (
+        <ReachWhatsapp state={state} name={name} />
       ) : (
         <Field
           id="reach-text"
@@ -70,9 +73,7 @@ export function ReachFields({ state, contact, senders }: Props) {
           hint={
             kind === "email"
               ? `Goes out from ${from || "your mailbox"} and is kept in ${name}'s history. Their reply comes to your mailbox.`
-              : kind === "whatsapp"
-                ? `Sent on WhatsApp from ${from}. If they haven't written in the last 24 hours, WhatsApp may refuse a free message.`
-                : `Sent as a text from ${from}. Their reply comes to this inbox, and the agent stays quiet in that conversation until you hand it back.`
+              : `Sent as a text from ${from}. Their reply comes to this inbox, and the agent stays quiet in that conversation until you hand it back.`
           }
           aside={kind === "sms" && draft.text ? <span className="font-mono text-[11px] text-muted">{draft.text.length} chars{parts > 1 ? ` · ${parts} texts` : ""}</span> : undefined}
         >

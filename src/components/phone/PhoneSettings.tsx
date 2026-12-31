@@ -52,7 +52,7 @@ export function PhoneSettings() {
       {!s.ready && <Alert>Phone calls aren&apos;t switched on for this server yet.</Alert>}
       {(state.error || line?.lastError) && <Alert>{state.error || line?.lastError}</Alert>}
       <PhoneFields state={state} agentName={agent.name} agentId={agent.id} />
-      <MessagingChannels state={state} agentName={agent.name} />
+      <MessagingChannels state={state} agentName={agent.name} agentId={agent.id} />
       <MissedCallText state={state} agentName={agent.name} />
       {line?.phoneNumber && <OwnNumber key={line.phoneNumber} agentId={agent.id} line={line} />}
       <PhoneTestCall agentId={agent.id} agentName={agent.name} disabled={!line?.isActive || state.dirty} />

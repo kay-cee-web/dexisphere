@@ -1,5 +1,6 @@
 import { toText } from "@/lib/api/pick";
 import { toSenders } from "@/lib/campaigns/sender";
+import { toTemplate } from "@/lib/whatsapp/normalize";
 import type { ReachKind, ReachNeed, ReachOptions } from "@/types/conversations";
 import { toLine } from "./normalize";
 import { listOf, rowOf } from "./rows";
@@ -9,7 +10,10 @@ export function toReachOptions(data: unknown): ReachOptions {
   const d = rowOf(data);
   return {
     lines: listOf(d.lines)
-      .map((raw) => ({ ...toLine(raw), agentName: toText(rowOf(raw).agent_name) }))
+      .map((raw) => {
+        const r = rowOf(raw);
+        return { ...toLine(raw), agentName: toText(r.agent_name), windowUntil: toText(r.window_until), templates: listOf(r.templates).map(toTemplate), bought: Boolean(r.bought) };
+      })
       .filter((l) => l.id && l.number),
     senders: toSenders(d.senders),
     phoneAgentId: toText(d.phone_agent_id),

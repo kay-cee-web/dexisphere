@@ -37,3 +37,10 @@ export async function dismissEmail(id: string): Promise<void> {
   const { data } = await api.post(`${path(id)}/dismiss`);
   assertEnvelope(data, "Could not dismiss it");
 }
+
+/** A follow-up to an email already answered, drafted from the whole conversation. Nothing is saved or sent. Costs a token. */
+export async function draftFollowUp(id: string, instruction: string): Promise<{ subject: string; body: string }> {
+  const { data } = await api.post(`${path(id)}/follow-up`, { instruction: instruction || null });
+  assertEnvelope(data, "Could not draft the follow-up");
+  return { subject: toText(data?.draft?.subject), body: toText(data?.draft?.body) };
+}

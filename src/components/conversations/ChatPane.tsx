@@ -14,6 +14,8 @@ import { visitorOf } from "@/lib/websiteChat/normalize";
 import { ChannelAvatar } from "./ChannelAvatar";
 import { PaneSkeleton } from "./PaneSkeleton";
 import { ReachActions } from "./reach/ReachActions";
+import { ReachModal } from "./reach/ReachModal";
+import { WindowClosed } from "./WindowClosed";
 import { ReplyBox } from "./ReplyBox";
 
 type Props = { chatId: string; onChanged: () => void; onClosed: () => void; onOpen?: (rowId: string) => void; back?: React.ReactNode };
@@ -27,6 +29,7 @@ type Props = { chatId: string; onChanged: () => void; onClosed: () => void; onOp
 export function ChatPane({ chatId, onChanged, onClosed, onOpen, back }: Props) {
   const { thread, sending, reply, act, remove } = useChatThread(chatId, onChanged);
   const [confirm, setConfirm] = useState(false);
+  const [template, setTemplate] = useState(false);
   const chat = thread.data?.chat;
 
   if (!chat) {
@@ -85,6 +88,9 @@ export function ChatPane({ chatId, onChanged, onClosed, onOpen, back }: Props) {
       />
 
       <div className="grid gap-3 border-t border-line p-5">
+        {chat.channel === "whatsapp" && !thread.data?.windowUntil && (
+          <WindowClosed name={chat.visitorName || name} onTemplate={() => setTemplate(true)} />
+        )}
         <ReplyBox channel={chat.channel} name={name} sending={sending} onSend={reply} />
         <div className="flex flex-wrap items-center gap-1">
           {(chat.status === "waiting" || chat.status === "human") && (
@@ -100,6 +106,7 @@ export function ChatPane({ chatId, onChanged, onClosed, onOpen, back }: Props) {
         </div>
       </div>
 
+      {template && <ReachModal contact={contact} initial="whatsapp" onOpened={onOpen} onClose={() => { setTemplate(false); thread.reload(); }} />}
       {confirm && (
         <ConfirmModal
           title="Delete this conversation?"

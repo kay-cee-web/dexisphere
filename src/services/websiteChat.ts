@@ -45,10 +45,15 @@ export async function fetchChats(params: { status?: ChatStatus | ""; agentId?: s
   };
 }
 
-export async function fetchChat(chatId: string): Promise<{ chat: VisitorChat; messages: ChatMessage[] }> {
+/** `windowUntil`: WhatsApp only, until when a free reply can go (empty = shut, a template is needed). */
+export async function fetchChat(chatId: string): Promise<{ chat: VisitorChat; messages: ChatMessage[]; windowUntil: string }> {
   const { data } = await api.get(`/widget-chats/${encodeURIComponent(chatId)}`);
   assertEnvelope(data, "Could not open that chat");
-  return { chat: normalizeChat(data?.chat), messages: Array.isArray(data?.messages) ? data.messages.map(normalizeMessage) : [] };
+  return {
+    chat: normalizeChat(data?.chat),
+    messages: Array.isArray(data?.messages) ? data.messages.map(normalizeMessage) : [],
+    windowUntil: typeof data?.window_until === "string" ? data.window_until : "",
+  };
 }
 
 export async function replyToChat(chatId: string, text: string): Promise<{ message: string; reply: ChatMessage }> {

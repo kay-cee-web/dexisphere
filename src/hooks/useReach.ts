@@ -11,7 +11,11 @@ import type { SenderValue } from "@/types/campaigns";
 import type { ReachContact, ReachKind } from "@/types/conversations";
 
 /** `to` is null until typed in, so it starts on the contact's number or address. */
-export type ReachDraft = { to: string | null; lineId: string; purpose: string; text: string; subject: string; sender: SenderValue };
+export type ReachDraft = {
+  to: string | null; lineId: string; purpose: string; text: string; subject: string; sender: SenderValue;
+  /** WhatsApp: a free message or an approved template (null = whichever the 24-hour window allows). */
+  waMode: "text" | "template" | null; templateId: string; variables: Record<string, string>;
+};
 
 /**
  * Calling, texting, WhatsApping or emailing someone from the inbox: what the
@@ -20,9 +24,9 @@ export type ReachDraft = { to: string | null; lineId: string; purpose: string; t
  * A call or thread it starts is handed to `onOpened` so the inbox opens it.
  */
 export function useReach(contact: ReachContact, initial: ReachKind, onOpened?: (rowId: string) => void, onDone?: () => void) {
-  const options = useAsync(fetchReachOptions, [], "Could not check what you can call, text or email from");
+  const options = useAsync(() => fetchReachOptions(contact.phone), [contact.phone], "Could not check what you can call, text or email from");
   const [kind, setKind] = useState<ReachKind>(initial);
-  const [draft, setDraft] = useState<ReachDraft>({ to: null, lineId: "", purpose: "", text: "", subject: "", sender: "" });
+  const [draft, setDraft] = useState<ReachDraft>({ to: null, lineId: "", purpose: "", text: "", subject: "", sender: "", waMode: null, templateId: "", variables: {} });
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
 
@@ -32,6 +36,9 @@ export function useReach(contact: ReachContact, initial: ReachKind, onOpened?: (
   const line = lines.find((l) => l.id === draft.lineId) ?? lines[0];
   const sender = draft.sender || (data ? defaultSender(data.senders) : "");
   const to = draft.to ?? (kind === "email" ? contact.email : contact.phone);
+  const waMode = draft.waMode ?? (line?.windowUntil || !line?.templates.length ? "text" : "template");
+  const useTemplate = kind === "whatsapp" && waMode === "template";
+  const template = line?.templates.find((t) => t.id === draft.templateId) ?? line?.templates[0];
 
   const set = (patch: Partial<ReachDraft>) => {
     setDraft((d) => ({ ...d, ...patch }));
@@ -40,7 +47,9 @@ export function useReach(contact: ReachContact, initial: ReachKind, onOpened?: (
 
   const ready =
     Boolean(to.trim()) &&
-    (kind === "call" ? Boolean(draft.purpose.trim()) : Boolean(draft.text.trim())) &&
+    (useTemplate
+      ? Boolean(template) && (template?.variables ?? []).every((v) => draft.variables[v]?.trim())
+      : kind === "call" ? Boolean(draft.purpose.trim()) : Boolean(draft.text.trim())) &&
     (kind !== "email" || Boolean(draft.subject.trim()));
 
   async function send() {
@@ -48,9 +57,9 @@ export function useReach(contact: ReachContact, initial: ReachKind, onOpened?: (
     setSending(true);
     setError("");
     try {
-      const out = await reach({ kind, to, name: contact.name, leadId: contact.leadId, lineId: line?.id, purpose: draft.purpose, text: draft.text, subject: draft.subject, sender });
+      const out = await reach({ kind, to, name: contact.name, leadId: contact.leadId, lineId: line?.id, purpose: draft.purpose, text: draft.text, subject: draft.subject, sender, ...(useTemplate && template ? { templateId: template.id, variables: draft.variables } : {}) });
       toast.success(out.message);
-      setDraft((d) => ({ ...d, purpose: "", text: "", subject: "" }));
+      setDraft((d) => ({ ...d, purpose: "", text: "", subject: "", variables: {} }));
       if (out.callId) onOpened?.(`call-${out.callId}`);
       else if (out.chatId) onOpened?.(`chat-${out.chatId}`);
       onDone?.();
@@ -71,7 +80,7 @@ export function useReach(contact: ReachContact, initial: ReachKind, onOpened?: (
     if ((next === "email") !== (kind === "email")) setDraft((d) => ({ ...d, to: null }));
   };
 
-  return { options, kind, choose, draft: { ...draft, to, sender }, set, missing, lines, line, ready, send, sending, error };
+  return { options, kind, choose, draft: { ...draft, to, sender, waMode }, set, missing, lines, line, template, ready, send, sending, error };
 }
 
 export type ReachState = ReturnType<typeof useReach>;

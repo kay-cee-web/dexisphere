@@ -19,7 +19,7 @@ const COPY: Record<ReachNeed, { icon: typeof Phone; title: string; body: string 
   whatsapp: {
     icon: MessageCircle,
     title: "WhatsApp isn't on for any of your numbers",
-    body: "Switch on WhatsApp for an agent's number. The number needs to be a WhatsApp sender in your own Twilio; replies then come to this inbox.",
+    body: "Put an agent's number on WhatsApp: a number bought in Dexisphere connects with Facebook in a couple of minutes, under your business name. Your own Twilio number needs to be a WhatsApp sender in Twilio first. Replies come to this inbox.",
   },
   mailbox: {
     icon: Inbox,
@@ -51,7 +51,7 @@ export function ReachSetup({ need, options }: { need: ReachNeed; options: ReachO
         </div>
       ) : agentId ? (
         <Link href={phoneSettingsHref(agentId)} className={buttonStyles({ size: "md" })}>
-          {need === "whatsapp" ? "Switch on WhatsApp" : "Set up a phone number"}
+          {need === "whatsapp" ? (options.lines.some((l) => l.bought) ? "Put my number on WhatsApp" : "Switch on WhatsApp") : "Set up a phone number"}
           <ArrowRight className="size-3.5" aria-hidden />
         </Link>
       ) : (

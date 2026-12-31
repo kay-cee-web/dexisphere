@@ -1,11 +1,16 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
+import { FileText } from "lucide-react";
 import { SettingRow, SettingsSection } from "@/components/settings/SettingsSection";
 import { Alert } from "@/components/ui/Alert";
+import { Button } from "@/components/ui/Button";
 import { Switch } from "@/components/ui/Switch";
 import { INBOX_HREF } from "@/data/conversations";
 import type { PhoneSettingsState } from "@/hooks/usePhoneSettings";
+import { TemplatesModal } from "@/components/whatsapp/TemplatesModal";
+import { WhatsappConnect } from "@/components/whatsapp/WhatsappConnect";
 
 /**
  * Texts and WhatsApp on the agent's number: it answers customers with the
@@ -13,7 +18,8 @@ import type { PhoneSettingsState } from "@/hooks/usePhoneSettings";
  * lands in Records › Inbox. Switching one on points the number at Dexisphere
  * through Twilio's API; a refusal comes back in the backend's words.
  */
-export function MessagingChannels({ state, agentName }: { state: PhoneSettingsState; agentName: string }) {
+export function MessagingChannels({ state, agentName, agentId }: { state: PhoneSettingsState; agentName: string; agentId: string }) {
+  const [templates, setTemplates] = useState(false);
   const f = state.form;
   const s = state.settings;
   if (!f || !s) return null;
@@ -41,17 +47,29 @@ export function MessagingChannels({ state, agentName }: { state: PhoneSettingsSt
       <SettingRow label="Answer texts" htmlFor="ph-texts" description={`${smsCost} STOP replies are never answered.`}>
         <Switch id="ph-texts" label="Answer texts" checked={f.answerTexts} onChange={(v) => state.set("answerTexts", v)} />
       </SettingRow>
-      <SettingRow
-        label="Answer WhatsApp"
-        htmlFor="ph-whatsapp"
-        description={
-          bought
-            ? "WhatsApp needs one of your own Twilio numbers registered as a WhatsApp sender. It isn't available on numbers bought here yet."
-            : "The number has to be a WhatsApp sender in your Twilio account first (Twilio → Messaging → Senders → WhatsApp senders). After 24 hours without a message from them, WhatsApp only lets you send approved templates."
-        }
-      >
-        <Switch id="ph-whatsapp" label="Answer WhatsApp" checked={f.answerWhatsapp} disabled={bought} onChange={(v) => state.set("answerWhatsapp", v)} />
-      </SettingRow>
+      {bought ? (
+        s.line?.phoneNumber && s.line.isActive ? (
+          <WhatsappConnect agentId={agentId} number={s.line.phoneNumber} defaultName="" answering={f.answerWhatsapp} onAnswering={(v) => state.set("answerWhatsapp", v)} onLive={state.reload} />
+        ) : (
+          <SettingRow label="WhatsApp" description="Switch the phone line on and save, then put the number on WhatsApp with Facebook." />
+        )
+      ) : (
+        <>
+          <SettingRow
+            label="Answer WhatsApp"
+            htmlFor="ph-whatsapp"
+            description="The number has to be a WhatsApp sender in your Twilio account first (Twilio → Messaging → Senders → WhatsApp senders). After 24 hours without a message from them, WhatsApp only lets you send approved templates."
+          >
+            <Switch id="ph-whatsapp" label="Answer WhatsApp" checked={f.answerWhatsapp} onChange={(v) => state.set("answerWhatsapp", v)} />
+          </SettingRow>
+          {s.line?.answerWhatsapp && (
+            <SettingRow label="Message templates" description="Approved messages that start a WhatsApp conversation with anyone, like a booking reminder or an offer.">
+              <Button variant="secondary" size="sm" iconRight={<FileText className="size-3.5" />} onClick={() => setTemplates(true)}>Templates</Button>
+            </SettingRow>
+          )}
+        </>
+      )}
+      {templates && <TemplatesModal agentId={agentId} onClose={() => setTemplates(false)} />}
       {f.answerTexts && number.startsWith("+1") && (
         <p className="p-4 text-xs text-muted">
           Texting US and Canadian customers from a US number needs the number registered for business texting (A2P 10DLC) with Twilio first, or carriers block the replies. Each message in the inbox shows whether it arrived.

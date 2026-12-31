@@ -36,8 +36,9 @@ export async function fetchCustomerHistory(leadId: string): Promise<CustomerHist
   return toHistory(data);
 }
 
-export async function fetchReachOptions(): Promise<ReachOptions> {
-  const { data } = await api.get("/conversations/reach");
+/** `to` (their number) lets the server say whether WhatsApp's 24-hour window with them is open. */
+export async function fetchReachOptions(to = ""): Promise<ReachOptions> {
+  const { data } = await api.get("/conversations/reach", { params: { to: to.trim() || undefined } });
   assertEnvelope(data, "Could not check what you can call, text or email from");
   return toReachOptions(data);
 }
@@ -52,6 +53,9 @@ export type ReachInput = {
   text?: string;
   subject?: string;
   sender?: SenderValue;
+  /** WhatsApp after the 24-hour window: an approved template and its values. */
+  templateId?: string;
+  variables?: Record<string, string>;
 };
 
 /** Reach anyone from the inbox. A call or a thread comes back so the inbox can open it. */
@@ -63,7 +67,9 @@ export async function reach(input: ReachInput): Promise<{ message: string; chatI
     lead_id: input.leadId ? Number(input.leadId) : undefined,
     line_id: input.lineId ? Number(input.lineId) : undefined,
     purpose: input.kind === "call" ? input.purpose?.trim() : undefined,
-    text: input.kind === "call" ? undefined : input.text?.trim(),
+    text: input.kind === "call" || input.templateId ? undefined : input.text?.trim(),
+    template_id: input.kind === "whatsapp" && input.templateId ? Number(input.templateId) : undefined,
+    variables: input.kind === "whatsapp" && input.templateId ? input.variables : undefined,
     subject: input.kind === "email" ? input.subject?.trim() : undefined,
     ...(input.kind === "email" && input.sender ? senderIds(input.sender) : {}),
   });

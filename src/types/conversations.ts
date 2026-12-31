@@ -1,5 +1,6 @@
 import type { CampaignSender } from "@/types/campaigns";
 import type { PhoneCall } from "@/types/phone";
+import type { WhatsappTemplate } from "@/types/whatsapp";
 import type { VisitorChat } from "@/types/websiteChat";
 
 /** web = the website chat; sms and whatsapp = an agent's phone line; call = a phone call; email = a sorted email. */
@@ -14,6 +15,9 @@ export type InboxItem =
 
 /** drafted: a reply waits for approval · needs_review: a person should handle it · sent / auto_sent: answered. */
 export type EmailStatus = "sorted" | "drafted" | "needs_review" | "sent" | "auto_sent" | "dismissed" | "failed";
+
+/** One reply that went out to an email: the first answer, or a follow-up after it. */
+export type EmailReply = { id: string; subject: string; body: string; sentBy: "user" | "auto" | "agent"; sentAt: string };
 
 /** One email the inbox assistant sorted (`/conversations`, `/conversations/email/{id}`). */
 export type EmailRow = {
@@ -43,6 +47,8 @@ export type EmailRow = {
   draftBody: string;
   /** In a thread read only: the email as sent, cleaned by the backend; empty for plain-text emails and ones stored before HTML was kept. */
   html: string;
+  /** In a thread read only: every reply sent to it, oldest first. */
+  replies: EmailReply[];
   at: string;
 };
 
@@ -53,6 +59,8 @@ export type EmailThread = {
   email: EmailRow;
   /** Earlier emails from the same person to the same mailbox, oldest first. */
   earlier: EmailRow[];
+  /** What they wrote after this one, oldest first (no bodies: each opens on its own). */
+  later: EmailRow[];
   mailbox: { id: string; email: string; provider: string; authType: "password" | "oauth"; canSend: boolean; replyMode: "draft" | "auto" | "custom"; assistant: boolean; active: boolean } | null;
   contact: ReachContact;
 };
@@ -98,7 +106,16 @@ export type SendLine = { id: string; number: string; agentId: string; sms: boole
 export type ReachKind = "call" | "sms" | "whatsapp" | "email";
 
 /** `GET /conversations/reach`: what this workspace can reach people with. `phoneAgentId` is where a line gets set up when there is none. */
-export type ReachOptions = { lines: (SendLine & { agentName: string })[]; senders: CampaignSender[]; phoneAgentId: string };
+export type ReachLine = SendLine & {
+  agentName: string;
+  /** WhatsApp: until when a free message can still go to this person (empty = the 24-hour window is shut). */
+  windowUntil: string;
+  /** Approved WhatsApp templates on this number's account. */
+  templates: WhatsappTemplate[];
+  /** A number bought in Dexisphere (WhatsApp goes on it through Facebook). */
+  bought: boolean;
+};
+export type ReachOptions = { lines: ReachLine[]; senders: CampaignSender[]; phoneAgentId: string };
 
 /** A missing piece the backend names on a refused reach. */
 export type ReachNeed = "phone" | "whatsapp" | "mailbox";

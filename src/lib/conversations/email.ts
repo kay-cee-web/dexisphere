@@ -1,9 +1,15 @@
 import { toBool, toText } from "@/lib/api/pick";
-import type { EmailRow, EmailStatus, EmailThread } from "@/types/conversations";
+import type { EmailReply, EmailRow, EmailStatus, EmailThread } from "@/types/conversations";
 import { iso, listOf, rowOf } from "./rows";
 
 /** Emails in the inbox (`/conversations` rows with kind "email", `/conversations/email/{id}`). */
 const EMAIL_STATUSES: EmailStatus[] = ["sorted", "drafted", "needs_review", "sent", "auto_sent", "dismissed", "failed"];
+
+function toReply(raw: unknown): EmailReply {
+  const r = rowOf(raw);
+  const by = toText(r.sent_by);
+  return { id: toText(r.id), subject: toText(r.subject), body: toText(r.body), sentBy: by === "auto" || by === "agent" ? by : "user", sentAt: iso(r.sent_at) };
+}
 
 export function toEmailRow(raw: unknown): EmailRow {
   const r = rowOf(raw);
@@ -34,6 +40,7 @@ export function toEmailRow(raw: unknown): EmailRow {
     draftSubject: toText(r.draft_subject),
     draftBody: toText(r.draft_body),
     html: toText(r.html),
+    replies: listOf(r.replies).map(toReply),
     at: iso(r.at),
   };
 }
@@ -53,6 +60,7 @@ export function toEmailThread(data: unknown): EmailThread {
     },
     email,
     earlier: listOf(d.earlier).map(toEmailRow),
+    later: listOf(d.later).map(toEmailRow),
     mailbox: m
       ? {
           id: toText(m.id),

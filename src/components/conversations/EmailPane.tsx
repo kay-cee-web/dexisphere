@@ -9,6 +9,8 @@ import { inboxSetupHref } from "@/data/inbox";
 import { useEmailThread } from "@/hooks/useEmailThread";
 import { ChannelAvatar } from "./ChannelAvatar";
 import { EmailDraft } from "./EmailDraft";
+import { EmailFollowUp } from "./EmailFollowUp";
+import { EmailLater } from "./EmailLater";
 import { EmailMessage } from "./EmailMessage";
 import { PaneSkeleton } from "./PaneSkeleton";
 import { ReachActions } from "./reach/ReachActions";
@@ -26,7 +28,11 @@ const STATUS = {
 
 type Props = { emailId: string; onChanged: () => void; onOpen?: (rowId: string) => void; back?: ReactNode };
 
-/** One email in the reading pane: who, the earlier emails from them, this one, and the reply waiting for approval. */
+/**
+ * One email in the reading pane: who, the earlier emails from them, this one
+ * with every reply sent, the reply waiting for approval (or a follow-up once
+ * answered), and what they wrote after.
+ */
 export function EmailPane({ emailId, onChanged, onOpen, back }: Props) {
   const state = useEmailThread(emailId, onChanged);
   const data = state.thread.data;
@@ -45,7 +51,7 @@ export function EmailPane({ emailId, onChanged, onOpen, back }: Props) {
     return state.thread.status === "error" ? <p className="p-6 text-sm text-bad">{state.thread.error}</p> : <PaneSkeleton kind="email" />;
   }
 
-  const { email, earlier, mailbox, contact } = data;
+  const { email, earlier, later, mailbox, contact } = data;
   const name = email.fromName || email.fromEmail;
   const status = STATUS[email.status];
   const answered = email.status === "sent" || email.status === "auto_sent";
@@ -91,6 +97,8 @@ export function EmailPane({ emailId, onChanged, onOpen, back }: Props) {
         {!answered && email.status !== "dismissed" && (
           <EmailDraft key={`${email.id}-${email.draftBody.length}-${email.draftBody.slice(0, 24)}`} email={email} state={state} canSend={mailbox?.canSend ?? false} />
         )}
+        {answered && <EmailFollowUp key={`${email.id}-${email.replies.length}`} email={email} state={state} canSend={mailbox?.canSend ?? false} />}
+        <EmailLater emails={later} onOpen={onOpen} />
       </div>
     </div>
   );
