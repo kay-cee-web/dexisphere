@@ -15,6 +15,7 @@ import { fetchReminders } from "@/services/appointmentReminders";
 import { createAppointment, type NewAppointment } from "@/services/appointments";
 import { CalendarPicker } from "./CalendarPicker";
 import { MeetingFields, type MeetingChoice } from "./MeetingFields";
+import { lastNotetakerLanguage } from "@/data/notetakerLanguages";
 
 const LENGTHS = [15, 30, 45, 60, 90, 120];
 
@@ -38,7 +39,7 @@ type FormProps = { connected: string[]; defaults: string[]; onClose: () => void;
 function AppointmentForm({ connected, defaults, onClose, onBooked }: FormProps) {
   const [f, setF] = useState({ title: "", when: "", length: 30, name: "", email: "", phone: "", location: "", notes: "" });
   const [calendars, setCalendars] = useState<string[]>(defaults.filter((c) => connected.includes(c)));
-  const [call, setCall] = useState<MeetingChoice>({ platform: "", url: "", notetaker: false });
+  const [call, setCall] = useState<MeetingChoice>(() => ({ platform: "", url: "", notetaker: false, language: lastNotetakerLanguage() }));
   const [clash, setClash] = useState("");
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
@@ -51,7 +52,7 @@ function AppointmentForm({ connected, defaults, onClose, onBooked }: FormProps) 
     const input: NewAppointment = {
       title: f.title.trim(), startAt: toIso(f.when), durationMinutes: f.length, attendeeName: f.name.trim(), attendeeEmail: f.email.trim(),
       attendeePhone: f.phone.trim(), location: f.location.trim(), description: f.notes.trim(), calendars, allowOverlap,
-      meetingPlatform: call.platform, meetingUrl: call.url.trim(), notetaker: call.notetaker,
+      meetingPlatform: call.platform, meetingUrl: call.url.trim(), notetaker: call.notetaker, notetakerLanguage: call.language,
     };
     try {
       const out = await createAppointment(input);

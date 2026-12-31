@@ -2,9 +2,10 @@
 
 import { Select } from "@/components/ui/Select";
 import { TextField } from "@/components/ui/TextField";
+import { NotetakerLanguage } from "@/components/meetings/NotetakerLanguage";
 import { MEETING_PLATFORMS, NOTETAKER_PLATFORMS, type MeetingPlatform } from "@/data/meetingPlatforms";
 
-export type MeetingChoice = { platform: MeetingPlatform; url: string; notetaker: boolean };
+export type MeetingChoice = { platform: MeetingPlatform; url: string; notetaker: boolean; language: string };
 
 type Props = {
   value: MeetingChoice;
@@ -54,6 +55,7 @@ export function MeetingFields({ value, onChange, ebunode, googleTicked }: Props)
           </span>
         </label>
       )}
+      {canTakeNotes && value.notetaker && <NotetakerLanguage id="na-language" value={value.language} onChange={(language) => set({ language })} />}
     </div>
   );
 }

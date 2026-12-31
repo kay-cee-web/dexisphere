@@ -7,7 +7,9 @@ import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
 import { TextField } from "@/components/ui/TextField";
 import { extractApiError } from "@/lib/api/errors";
+import { lastNotetakerLanguage } from "@/data/notetakerLanguages";
 import { sendNotetaker } from "@/services/meetings";
+import { NotetakerLanguage } from "./NotetakerLanguage";
 
 /**
  * Point the notetaker at a call.
@@ -29,6 +31,7 @@ export function SendNotetakerModal({
   const [meetingUrl, setMeetingUrl] = useState("");
   const [title, setTitle] = useState("");
   const [startsAt, setStartsAt] = useState("");
+  const [language, setLanguage] = useState(lastNotetakerLanguage);
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState("");
 
@@ -51,6 +54,7 @@ export function SendNotetakerModal({
         title: title.trim() || undefined,
         // datetime-local has no zone; the backend reads it in the account's.
         startsAt: startsAt || undefined,
+        language,
       });
       toast.success(message);
       onSent();
@@ -110,6 +114,7 @@ export function SendNotetakerModal({
           value={startsAt}
           onChange={(e) => setStartsAt(e.target.value)}
         />
+        <NotetakerLanguage id="notetaker-language" value={language} onChange={setLanguage} />
 
         <div className="grid gap-1.5 rounded-xl border border-line bg-raised/40 p-3 text-xs text-muted">
           <p>

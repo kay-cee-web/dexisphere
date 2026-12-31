@@ -37,6 +37,8 @@ export type NewAppointment = {
   meetingPlatform?: string;
   meetingUrl?: string;
   notetaker?: boolean;
+  /** The language the note taker listens for ("en", "es"… or "auto"). */
+  notetakerLanguage?: string;
 };
 
 /**
@@ -49,6 +51,7 @@ export async function createAppointment(a: NewAppointment): Promise<{ ok: true }
     attendee_name: a.attendeeName || null, attendee_email: a.attendeeEmail || null, attendee_phone: a.attendeePhone || null,
     location: a.location || null, description: a.description || null, calendars: a.calendars, allow_overlap: a.allowOverlap ?? false,
     meeting_platform: a.meetingPlatform || null, meeting_url: a.meetingUrl || null, notetaker: a.notetaker ?? false,
+    ...(a.notetaker && a.notetakerLanguage ? { notetaker_language: a.notetakerLanguage } : {}),
   };
   try {
     const { data } = await api.post("/appointments", payload);

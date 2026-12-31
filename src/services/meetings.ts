@@ -38,6 +38,8 @@ export type NotetakerRequest = {
   /** ISO time to join at. Omitted means join now. */
   startsAt?: string;
   title?: string;
+  /** ISO code the call is in ("en", "es"…) or "auto". */
+  language?: string;
 };
 
 /**
@@ -55,6 +57,7 @@ export async function sendNotetaker(request: NotetakerRequest): Promise<string> 
     meeting_url: request.meetingUrl,
     ...(request.startsAt ? { starts_at: request.startsAt } : {}),
     ...(request.title ? { title: request.title } : {}),
+    ...(request.language ? { language: request.language } : {}),
   });
   assertEnvelope(data, "Could not send the notetaker");
   return messageOf(data, "Notetaker booked.");
