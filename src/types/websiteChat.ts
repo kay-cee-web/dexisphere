@@ -35,7 +35,9 @@ export type ChatRole = "visitor" | "agent" | "owner";
 export type DeliveryStatus = "" | "sent" | "delivered" | "read" | "failed";
 
 /** `visibility` on comments: under the comment for everyone, or a private message about it. */
-export type ChatMessage = { id: string; role: ChatRole; text: string; at: string; status: DeliveryStatus; error: string; visibility?: "public" | "private" | "" };
+export type ChatMessage = { id: string; role: ChatRole; text: string; at: string; status: DeliveryStatus; error: string; visibility?: "public" | "private" | "";
+  /** Owner side: which teammate wrote it (empty = the signed-in person's own, or unknown). */
+  by?: string };
 
 /** web = the website chat; sms and whatsapp = the agent's phone line, one thread per customer number; messenger and instagram = a Facebook Page. */
 /** facebook_comment and instagram_comment: a comment on one of the Page's posts, one conversation per top-level comment. */

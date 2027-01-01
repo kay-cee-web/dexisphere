@@ -4,6 +4,7 @@ import { useEffect, useRef, type ReactNode } from "react";
 import Link from "next/link";
 import { Settings2, UserRound } from "lucide-react";
 import { Pill } from "@/components/ui/Pill";
+import { TeamTools } from "@/components/team/TeamTools";
 import { customerHref } from "@/data/conversations";
 import { inboxSetupHref } from "@/data/inbox";
 import { useEmailThread } from "@/hooks/useEmailThread";
@@ -51,7 +52,7 @@ export function EmailPane({ emailId, onChanged, onOpen, back }: Props) {
     return state.thread.status === "error" ? <p className="p-6 text-sm text-bad">{state.thread.error}</p> : <PaneSkeleton kind="email" />;
   }
 
-  const { email, earlier, later, mailbox, contact } = data;
+  const { email, earlier, later, mailbox, contact, team } = data;
   const name = email.fromName || email.fromEmail;
   const status = STATUS[email.status];
   const answered = email.status === "sent" || email.status === "auto_sent";
@@ -82,8 +83,9 @@ export function EmailPane({ emailId, onChanged, onOpen, back }: Props) {
           {email.categoryLabel && <Pill tone="neutral">{email.categoryLabel}</Pill>}
           {email.priority === "high" && <Pill tone="bad">Urgent</Pill>}
           {email.summary && <span className="min-w-0 flex-1 truncate">{email.summary}</span>}
+          <span className="ml-auto"><TeamTools subject={{ type: "email", id: email.id }} marks={team} onChanged={onChanged} /></span>
           {mailbox && (
-            <Link href={inboxSetupHref(mailbox.id)} className="ml-auto inline-flex items-center gap-1 hover:text-ink">
+            <Link href={inboxSetupHref(mailbox.id)} className="inline-flex items-center gap-1 hover:text-ink">
               <Settings2 className="size-3.5" aria-hidden />
               {MODE_WORDS[mailbox.replyMode]}
             </Link>

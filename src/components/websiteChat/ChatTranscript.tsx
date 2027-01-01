@@ -39,10 +39,11 @@ function Visibility({ v }: { v: "public" | "private" }) {
   );
 }
 
-type Props = { messages: ChatMessage[]; agentName: string; channel?: ChatChannel; customer?: string; className?: string };
+/** `meName`: the signed-in person, whose own replies read "You"; a teammate's show their name. */
+type Props = { messages: ChatMessage[]; agentName: string; channel?: ChatChannel; customer?: string; meName?: string; className?: string };
 
 /** The conversation as the owner reads it: the customer on the left, the agent and the owner on the right. */
-export function ChatTranscript({ messages, agentName, channel = "web", customer, className }: Props) {
+export function ChatTranscript({ messages, agentName, channel = "web", customer, meName = "", className }: Props) {
   const list = useRef<HTMLOListElement>(null);
   const them = customer || (channel === "web" ? "Visitor" : "Customer");
 
@@ -58,7 +59,7 @@ export function ChatTranscript({ messages, agentName, channel = "web", customer,
         return (
           <li key={m.id} className={cn("grid max-w-[85%] gap-1", theirs ? "justify-self-start" : "justify-self-end justify-items-end")}>
             <span className={cn("text-[11px] text-muted", !theirs && "text-right")}>
-              {theirs ? them : m.role === "agent" ? agentName || WHO.agent : WHO.owner}
+              {theirs ? them : m.role === "agent" ? agentName || WHO.agent : m.by && m.by !== meName ? m.by : WHO.owner}
               {m.at && ` · ${formatDateTime(m.at)}`}
               {m.visibility && !theirs && <Visibility v={m.visibility} />}
             </span>

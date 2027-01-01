@@ -1,5 +1,6 @@
 import { toBool, toText } from "@/lib/api/pick";
 import type { EmailReply, EmailRow, EmailStatus, EmailThread } from "@/types/conversations";
+import { toMarks } from "@/lib/team/normalize";
 import { iso, listOf, rowOf } from "./rows";
 
 /** Emails in the inbox (`/conversations` rows with kind "email", `/conversations/email/{id}`). */
@@ -52,6 +53,7 @@ export function toEmailThread(data: unknown): EmailThread {
   const mode = m?.reply_mode;
   const email = toEmailRow(d.email);
   return {
+    team: toMarks(d.team),
     contact: {
       name: toText(c.name) || email.fromName,
       email: toText(c.email) || email.replyTo || email.fromEmail,

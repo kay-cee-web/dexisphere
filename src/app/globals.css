@@ -54,6 +54,8 @@
   --color-night: var(--night);
   --color-night-ink: var(--night-ink);
   --color-paper: var(--paper);
+  --color-series-1: var(--series-1);
+  --color-series-2: var(--series-2);
   --color-logo-anthropic: var(--logo-anthropic);
   --color-logo-gemini: var(--logo-gemini);
   --color-logo-google-blue: var(--logo-google-blue);

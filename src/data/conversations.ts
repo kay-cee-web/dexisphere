@@ -3,6 +3,7 @@ import type { HistoryEventType, InboxChannel, InboxCounts, InboxTab, ReachKind }
 
 /** Records › Inbox: website chat, texts, WhatsApp and calls in one list. */
 export const INBOX_HREF = "/records/inbox";
+export const INBOX_REPORTS_HREF = "/records/inbox/reports";
 export const inboxChatHref = (id: string) => `${INBOX_HREF}?chat=${encodeURIComponent(id)}`;
 export const inboxCallHref = (id: string) => `${INBOX_HREF}?call=${encodeURIComponent(id)}`;
 export const inboxEmailHref = (id: string) => `${INBOX_HREF}?email=${encodeURIComponent(id)}`;
@@ -35,6 +36,8 @@ export const CHANNEL_LOOK: Record<InboxChannel, { label: string; short: string; 
 export const INBOX_TABS: { value: InboxTab; label: string; count?: Exclude<keyof InboxCounts, "missed"> }[] = [
   { value: "", label: "All" },
   { value: "waiting", label: "Waiting", count: "waiting" },
+  { value: "mine", label: "Mine", count: "mine" },
+  { value: "unassigned", label: "Unassigned", count: "unassigned" },
   { value: "email", label: "Email", count: "email" },
   { value: "web", label: "Website", count: "web" },
   { value: "sms", label: "Texts", count: "sms" },

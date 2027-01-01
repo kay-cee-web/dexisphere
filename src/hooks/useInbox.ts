@@ -7,7 +7,7 @@ import { extractApiError } from "@/lib/api/errors";
 import { fetchInbox } from "@/services/conversations";
 import type { InboxCounts, InboxItem, InboxTab } from "@/types/conversations";
 
-const EMPTY: InboxCounts = { waiting: 0, web: 0, sms: 0, whatsapp: 0, messenger: 0, instagram: 0, comments: 0, call: 0, email: 0, missed: 0 };
+const EMPTY: InboxCounts = { waiting: 0, mine: 0, unassigned: 0, web: 0, sms: 0, whatsapp: 0, messenger: 0, instagram: 0, comments: 0, call: 0, email: 0, missed: 0 };
 
 /** Older pages, kept for the tab and search they were read for. */
 type Older = { key: string; items: InboxItem[]; next: string | null | undefined };

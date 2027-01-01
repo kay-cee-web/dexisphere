@@ -6,6 +6,8 @@ import { timeAgo } from "@/lib/format";
 import { minutesOf, whoOf } from "@/lib/phone/normalize";
 import { visitorOf } from "@/lib/websiteChat/normalize";
 import type { InboxItem } from "@/types/conversations";
+import { NotebookPen } from "lucide-react";
+import { PersonAvatar } from "@/components/team/PersonAvatar";
 import { ChannelAvatar } from "./ChannelAvatar";
 
 /** Who, and the line under the name: the last thing said, or what the call was. */
@@ -77,6 +79,16 @@ export function InboxRow({ item, selected, onOpen }: Props) {
               </span>
             )}
             {t.attention && !t.tag && <span className="ml-auto size-2 shrink-0 rounded-full bg-accent" aria-label="New" />}
+            {item.notes > 0 && (
+              <span className={cn("inline-flex shrink-0 items-center gap-0.5 font-mono text-[10px] text-muted", !t.tag && !t.attention && "ml-auto")} title={`${item.notes} internal note${item.notes === 1 ? "" : "s"}`}>
+                <NotebookPen className="size-3" aria-hidden />{item.notes}
+              </span>
+            )}
+            {item.assignee && (
+              <span title={`Assigned to ${item.assignee.name}`} className={cn("shrink-0", !t.tag && !t.attention && !item.notes && "ml-auto")}>
+                <PersonAvatar name={item.assignee.name} picture={item.assignee.picture} size="xs" />
+              </span>
+            )}
           </span>
         </span>
       </button>

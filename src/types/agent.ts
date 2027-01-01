@@ -23,6 +23,8 @@ export type AgentRow = {
   /** Workspaces (2026-12-29): hidden from everyone but its maker, and who made it. */
   is_private?: boolean | number | null;
   created_by?: number | string | null;
+  /** Sends payment links to customers in conversations (2027-01-01). */
+  can_take_payment?: boolean | number | null;
 };
 
 /** The agent shape every screen uses. */
@@ -45,6 +47,8 @@ export type Agent = {
   ongoing: { count: number; summary: string };
   /** Only its maker sees it, even in a shared workspace. */
   isPrivate: boolean;
+  /** Sends payment links to customers on the website chat, texts, WhatsApp, Messenger and Instagram. */
+  canTakePayment: boolean;
   /** The person who made it ("" on older rows), who alone can make it private. */
   createdBy: string;
   createdAt: string | null;
@@ -52,7 +56,7 @@ export type Agent = {
 };
 
 /** Fields that can be written back with POST/PUT /agents. */
-export type AgentInput = Partial<Pick<Agent, "name" | "instructions" | "model" | "isActive" | "sendingEnabled" | "isPrivate">> & {
+export type AgentInput = Partial<Pick<Agent, "name" | "instructions" | "model" | "isActive" | "sendingEnabled" | "isPrivate" | "canTakePayment">> & {
   /** On create only: the copy starts with what this agent knows (its Knowledge tab). */
   copyKnowledgeFrom?: string;
 };

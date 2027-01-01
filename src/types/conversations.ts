@@ -1,18 +1,24 @@
 import type { CampaignSender } from "@/types/campaigns";
 import type { PhoneCall } from "@/types/phone";
+import type { Teammate } from "@/types/team";
 import type { WhatsappTemplate } from "@/types/whatsapp";
 import type { VisitorChat } from "@/types/websiteChat";
 
 /** web = the website chat; sms and whatsapp = an agent's phone line; messenger and instagram = a Facebook Page; call = a phone call; email = a sorted email. */
 export type InboxChannel = "web" | "sms" | "whatsapp" | "messenger" | "instagram" | "facebook_comment" | "instagram_comment" | "call" | "email";
 /** `comments` lists Facebook and Instagram comments together. */
-export type InboxTab = "" | "waiting" | "comments" | InboxChannel;
+/** `mine` = given to the signed-in person; `unassigned` = needs a person and nobody has it. */
+export type InboxTab = "" | "waiting" | "mine" | "unassigned" | "comments" | InboxChannel;
 
 /** One row of `GET /conversations`: a conversation or a call, newest first. */
-export type InboxItem =
+/** Who on the team has it, and how many internal notes it carries (chats and emails; calls have neither). */
+export type TeamMarks = { assignee: Teammate | null; notes: number };
+
+export type InboxItem = TeamMarks & (
   | { kind: "chat"; id: string; at: string; channel: Exclude<InboxChannel, "call" | "email">; chat: VisitorChat }
   | { kind: "call"; id: string; at: string; channel: "call"; call: PhoneCall }
-  | { kind: "email"; id: string; at: string; channel: "email"; email: EmailRow };
+  | { kind: "email"; id: string; at: string; channel: "email"; email: EmailRow }
+);
 
 /** drafted: a reply waits for approval · needs_review: a person should handle it · sent / auto_sent: answered. */
 export type EmailStatus = "sorted" | "drafted" | "needs_review" | "sent" | "auto_sent" | "dismissed" | "failed";
@@ -64,9 +70,10 @@ export type EmailThread = {
   later: EmailRow[];
   mailbox: { id: string; email: string; provider: string; authType: "password" | "oauth"; canSend: boolean; replyMode: "draft" | "auto" | "custom"; assistant: boolean; active: boolean } | null;
   contact: ReachContact;
+  team: TeamMarks;
 };
 
-export type InboxCounts = { waiting: number; web: number; sms: number; whatsapp: number; messenger: number; instagram: number; comments: number; call: number; email: number; missed: number };
+export type InboxCounts = { waiting: number; mine: number; unassigned: number; web: number; sms: number; whatsapp: number; messenger: number; instagram: number; comments: number; call: number; email: number; missed: number };
 
 export type InboxPage = { items: InboxItem[]; nextBefore: string | null; counts: InboxCounts };
 

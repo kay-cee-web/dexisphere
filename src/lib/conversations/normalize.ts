@@ -1,5 +1,6 @@
 import { toBool, toNumber, toText } from "@/lib/api/pick";
 import { toCall } from "@/lib/phone/normalize";
+import { toMarks } from "@/lib/team/normalize";
 import { normalizeChat } from "@/lib/websiteChat/normalize";
 import type {
   CustomerHistory,
@@ -9,6 +10,7 @@ import type {
   InboxItem,
   InboxPage,
   SendLine,
+  TeamMarks,
 } from "@/types/conversations";
 
 import { iso, listOf, rowOf } from "./rows";
@@ -20,24 +22,27 @@ const CHANNELS = ["web", "sms", "whatsapp", "messenger", "instagram", "facebook_
 /** One row of `/conversations`: a chat carries `channel` web|sms|whatsapp|messenger|instagram, a call `kind: "call"`. */
 export function toInboxItem(raw: unknown): InboxItem | null {
   const r = rowOf(raw);
+  const marks: TeamMarks = toMarks(r);
   if (r.kind === "email") {
     const email = toEmailRow(r);
-    return email.id ? { kind: "email", id: `email-${email.id}`, at: email.at, channel: "email", email } : null;
+    return email.id ? { ...marks, kind: "email", id: `email-${email.id}`, at: email.at, channel: "email", email } : null;
   }
   if (r.kind === "call") {
     const call = toCall(r);
-    return { kind: "call", id: `call-${call.id}`, at: iso(r.at) || call.createdAt, channel: "call", call };
+    return { ...marks, kind: "call", id: `call-${call.id}`, at: iso(r.at) || call.createdAt, channel: "call", call };
   }
   const chat = normalizeChat(r);
   if (!chat.id) return null;
   const channel = CHANNELS.find((c) => c === r.channel) ?? "web";
-  return { kind: "chat", id: `chat-${chat.id}`, at: iso(r.at) || chat.lastMessageAt, channel, chat };
+  return { ...marks, kind: "chat", id: `chat-${chat.id}`, at: iso(r.at) || chat.lastMessageAt, channel, chat };
 }
 
 export function toCounts(raw: unknown): InboxCounts {
   const r = rowOf(raw);
   return {
     waiting: toNumber(r.waiting),
+    mine: toNumber(r.mine),
+    unassigned: toNumber(r.unassigned),
     web: toNumber(r.web),
     sms: toNumber(r.sms),
     whatsapp: toNumber(r.whatsapp),

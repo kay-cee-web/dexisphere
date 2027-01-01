@@ -2,7 +2,11 @@
 
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { ArrowLeft, MessagesSquare } from "lucide-react";
+import { useState } from "react";
+import { ArrowLeft, BarChart3, MessagesSquare, Settings2 } from "lucide-react";
+import { Button } from "@/components/ui/Button";
+import { InboxSettingsModal } from "@/components/team/InboxSettingsModal";
+import { INBOX_REPORTS_HREF } from "@/data/conversations";
 import { IconButton } from "@/components/ui/IconButton";
 import { inboxRowHref } from "@/data/conversations";
 import { useInbox } from "@/hooks/useInbox";
@@ -24,6 +28,7 @@ export function InboxView() {
   const pathname = usePathname();
   const params = useSearchParams();
   const inbox = useInbox();
+  const [settings, setSettings] = useState(false);
   const chatId = params.get("chat");
   const callId = params.get("call");
   const emailId = params.get("email");
@@ -54,7 +59,14 @@ export function InboxView() {
             {inbox.counts.waiting ? ` ${inbox.counts.waiting} waiting for you.` : ""} Connect a mailbox in Settings › Mailboxes, texts and WhatsApp in an agent&apos;s Settings › Phone, Messenger and Instagram in Settings › Messenger &amp; Instagram.
           </p>
         </div>
+        <div className="flex items-center gap-2">
+          <Link href={INBOX_REPORTS_HREF} className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-line bg-surface px-3 text-sm text-ink hover:bg-raised">
+            Reports<BarChart3 className="size-3.5" aria-hidden />
+          </Link>
+          <Button type="button" variant="secondary" size="sm" iconRight={<Settings2 className="size-3.5" />} onClick={() => setSettings(true)}>Settings</Button>
+        </div>
       </div>
+      {settings && <InboxSettingsModal onClose={() => setSettings(false)} />}
 
       <div className="grid h-[max(540px,calc(100dvh-25rem))] overflow-hidden rounded-[14px] border border-line bg-surface lg:grid-cols-[minmax(320px,380px)_1fr]">
         <InboxList inbox={inbox} selected={selected} onOpen={open} className={cn("border-line lg:border-r", selected && "hidden lg:flex")} />

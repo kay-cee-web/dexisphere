@@ -5,6 +5,10 @@ import { Lock, MessageSquareQuote, SendHorizontal } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { Textarea } from "@/components/ui/Textarea";
+import { RequestPaymentButton } from "@/components/payments/RequestPaymentButton";
+import { SavedReplyPicker } from "@/components/team/SavedReplyPicker";
+import { SlashSuggestions } from "@/components/team/SlashSuggestions";
+import { slashMatches, useSavedReplyPick } from "@/components/team/useSavedReplyPick";
 import { smsParts } from "@/lib/conversations/reach";
 import { isCommentChannel } from "@/lib/websiteChat/normalize";
 import type { ChatChannel } from "@/types/websiteChat";
@@ -22,6 +26,10 @@ const HINT: Record<ChatChannel, string> = {
 const PRIVATE_HINT = "Goes to their inbox as one message about this comment — Meta allows one, within 7 days of it. When they write back it carries on in Messenger or Instagram.";
 
 type Props = {
+  /** For filling a saved reply's {first_name} and the rest. */
+  chatId?: string;
+  /** Who a payment link is for. */
+  customer?: { name: string; email: string };
   channel: ChatChannel;
   name: string;
   sending: boolean;
@@ -31,8 +39,11 @@ type Props = {
 };
 
 /** The owner's reply. Enter sends, Shift+Enter starts a new line; a text shows how many messages it splits into; a comment picks public or private. */
-export function ReplyBox({ channel, name, sending, privateSent = false, onSend }: Props) {
+export function ReplyBox({ chatId, customer, channel, name, sending, privateSent = false, onSend }: Props) {
   const [text, setText] = useState("");
+  const [active, setActive] = useState(0);
+  const saved = useSavedReplyPick(chatId, (t) => setText((cur) => (/^\/[\w-]*$/.test(cur.trim()) || !cur.trim() ? t : `${cur.trimEnd()}\n\n${t}`)));
+  const matches = slashMatches(text, saved.replies);
   const [where, setWhere] = useState<"public" | "private">("public");
   const comment = isCommentChannel(channel);
   const privately = comment && where === "private" && !privateSent;
@@ -44,6 +55,17 @@ export function ReplyBox({ channel, name, sending, privateSent = false, onSend }
   };
 
   const onKey = (event: KeyboardEvent<HTMLTextAreaElement>) => {
+    if (matches.length) {
+      const move = event.key === "ArrowDown" ? 1 : event.key === "ArrowUp" ? -1 : 0;
+      if (move) {
+        event.preventDefault();
+        return setActive((a) => (a + move + matches.length) % matches.length);
+      }
+      if (event.key === "Enter" || event.key === "Tab") {
+        event.preventDefault();
+        return void saved.pick(matches[Math.min(active, matches.length - 1)]);
+      }
+    }
     if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
       event.preventDefault();
       void submit();
@@ -64,17 +86,22 @@ export function ReplyBox({ channel, name, sending, privateSent = false, onSend }
           className="w-fit"
         />
       )}
+      <SlashSuggestions matches={matches} active={Math.min(active, Math.max(0, matches.length - 1))} onPick={(r) => void saved.pick(r)} />
       <div className="flex items-end gap-2 rounded-2xl border border-line bg-surface p-2 focus-within:border-accent focus-within:ring-3 focus-within:ring-accent-soft">
         <Textarea
           rows={2}
-          placeholder={comment ? (privately ? `Message ${name} privately…` : `Reply under ${name}'s comment…`) : `Reply to ${name}…`}
+          placeholder={comment ? (privately ? `Message ${name} privately…` : `Reply under ${name}'s comment…`) : `Reply to ${name}… (type / for a saved reply)`}
           value={text}
-          onChange={(e) => setText(e.target.value)}
+          onChange={(e) => { setText(e.target.value); setActive(0); }}
           onKeyDown={onKey}
           aria-label="Your reply"
           maxLength={2000}
           className="min-h-0 flex-1 resize-none border-0 bg-transparent px-2 py-1.5 shadow-none ring-0 focus:ring-0"
         />
+        <SavedReplyPicker replies={saved.replies} busy={saved.busy} onPick={(r) => void saved.pick(r)} />
+        {!comment && (
+          <RequestPaymentButton chatId={chatId} customerName={customer?.name} customerEmail={customer?.email} onText={(t) => setText((cur) => (cur.trim() ? `${cur.trimEnd()}\n\n${t}` : t))} />
+        )}
         <Button type="submit" size="sm" loading={sending} disabled={!text.trim()} iconRight={<SendHorizontal className="size-3.5" />}>
           {comment ? (privately ? "Send" : "Reply") : "Send"}
         </Button>

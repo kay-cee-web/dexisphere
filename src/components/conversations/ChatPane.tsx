@@ -7,6 +7,8 @@ import { Bot, Globe, Mail, Phone, Trash2, UserRound } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { ConfirmModal } from "@/components/ui/ConfirmModal";
 import { Pill } from "@/components/ui/Pill";
+import { TeamTools } from "@/components/team/TeamTools";
+import { useTeam } from "@/hooks/useTeam";
 import { ChatTranscript } from "@/components/websiteChat/ChatTranscript";
 import { CHANNEL_LOOK, customerHref } from "@/data/conversations";
 import { STATUS_LOOK } from "@/data/websiteChat";
@@ -33,6 +35,8 @@ export function ChatPane({ chatId, onChanged, onClosed, onOpen, back }: Props) {
   const [confirm, setConfirm] = useState(false);
   const [template, setTemplate] = useState(false);
   const chat = thread.data?.chat;
+  const { team } = useTeam();
+  const meName = team?.people.find((p) => p.id === team.me)?.name ?? "";
 
   if (!chat) {
     return thread.status === "error" ? <p className="p-6 text-sm text-bad">{thread.error}</p> : <PaneSkeleton kind="chat" />;
@@ -84,6 +88,7 @@ export function ChatPane({ chatId, onChanged, onClosed, onOpen, back }: Props) {
           {chat.visitorEmail && <span className="inline-flex min-w-0 items-center gap-1"><Mail className="size-3.5 shrink-0" aria-hidden /><span className="truncate">{chat.visitorEmail}</span></span>}
           {chat.site && <span className="inline-flex items-center gap-1"><Globe className="size-3.5" aria-hidden />{chat.site}</span>}
           <span className="flex items-center gap-2 sm:hidden"><ReachActions contact={contact} onOpened={onOpen} />{historyLink}</span>
+          <span className="ml-auto"><TeamTools subject={{ type: "chat", id: chat.id }} marks={thread.data?.team} onChanged={onChanged} /></span>
         </div>
       </header>
 
@@ -98,12 +103,13 @@ export function ChatPane({ chatId, onChanged, onClosed, onOpen, back }: Props) {
         agentName={chat.agentName}
         channel={chat.channel}
         customer={chat.visitorName || undefined}
+        meName={meName}
         className="m-5 mb-0 max-h-none min-h-48 flex-1 border-0 bg-transparent p-0"
       />
 
       <div className="grid gap-3 border-t border-line p-5">
         {windowShut && <WindowClosed name={chat.visitorName || name} meta={meta} onTemplate={meta ? undefined : () => setTemplate(true)} />}
-        <ReplyBox channel={chat.channel} name={name} sending={sending} privateSent={chat.privateSent} onSend={reply} />
+        <ReplyBox chatId={chat.id} customer={{ name: chat.visitorName || "", email: chat.visitorEmail || "" }} channel={chat.channel} name={name} sending={sending} privateSent={chat.privateSent} onSend={reply} />
         <div className="flex flex-wrap items-center gap-1">
           {(chat.status === "waiting" || chat.status === "human") && (
             <Button type="button" variant="ghost" size="sm" iconRight={<Bot className="size-3.5" />} onClick={() => void act("resume")}>

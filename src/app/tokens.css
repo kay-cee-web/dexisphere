@@ -38,6 +38,9 @@
   --night-ink: #f5f6fc;
   /* An email's own canvas: senders design for white, so it stays white in both themes. */
   --paper: #ffffff;
+  /* Charts: the agent and a person, validated for colour-blind separation (dataviz). */
+  --series-1: #257de0;
+  --series-2: #f47230;
   /* The light sweeping across a loading skeleton. */
   --shimmer: rgb(255 255 255 / 0.7);
   /* Provider logo colours, drawn on a light tile in both themes. */
@@ -64,6 +67,8 @@
   :root:not([data-theme="light"]) {
     --ground: #050816;
     --surface: #0e1325;
+    --series-1: #338ced;
+    --series-2: #e76624;
     --raised: #131a30;
     --ink: #e8eaf6;
     --muted: #9ba3bb;
@@ -98,6 +103,8 @@
 :root[data-theme="dark"] {
   --ground: #050816;
   --surface: #0e1325;
+  --series-1: #338ced;
+  --series-2: #e76624;
   --raised: #131a30;
   --ink: #e8eaf6;
   --muted: #9ba3bb;

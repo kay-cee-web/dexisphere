@@ -5,6 +5,7 @@ import { WorkspaceConnectorFlows } from "@/components/plugins/ConnectorFlows";
 import { PAYMENT_CONNECTORS } from "@/data/connectors/payments";
 import { AskAgent, type AgentPrompt } from "./AskAgent";
 import { ConnectorShelf } from "./ConnectorShelf";
+import { PaymentLinks } from "@/components/payments/PaymentLinks";
 import { PaymentEvents } from "./PaymentEvents";
 import { RecordsSection } from "./RecordsSection";
 
@@ -21,6 +22,7 @@ export function PaymentsView() {
     <WorkspaceConnectorFlows>
       <div className="grid gap-10">
         <PaymentEvents />
+        <PaymentLinks />
 
         <RecordsSection title="Ask about payments" description="An agent reads your payment accounts and answers.">
           <AskAgent label="Ask about payments" prompts={PROMPTS} />
@@ -28,7 +30,7 @@ export function PaymentsView() {
 
         <RecordsSection
           title="Payment systems"
-          description="Read-only: agents can see payments, never move money. Alerts send a WhatsApp message when one arrives."
+          description="Agents read your payments and can send payment links on Stripe, PayPal, Paystack or Flutterwave; they never move money. Alerts send a WhatsApp message when one arrives."
         >
           <ConnectorShelf connectors={PAYMENT_CONNECTORS} />
         </RecordsSection>

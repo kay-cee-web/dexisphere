@@ -2,6 +2,8 @@ import { api } from "@/lib/api/client";
 import { assertEnvelope } from "@/lib/api/errors";
 import { toNumber, toText } from "@/lib/api/pick";
 import { normalizeChat, normalizeMessage, normalizeWebsiteChat, toWebsiteChatPayload } from "@/lib/websiteChat/normalize";
+import { toMarks } from "@/lib/team/normalize";
+import type { TeamMarks } from "@/types/conversations";
 import type { ChatMessage, ChatStatus, VisitorChat, WebsiteChat, WebsiteChatInput } from "@/types/websiteChat";
 
 /**
@@ -46,13 +48,14 @@ export async function fetchChats(params: { status?: ChatStatus | ""; agentId?: s
 }
 
 /** `windowUntil`: WhatsApp only, until when a free reply can go (empty = shut, a template is needed). */
-export async function fetchChat(chatId: string): Promise<{ chat: VisitorChat; messages: ChatMessage[]; windowUntil: string }> {
+export async function fetchChat(chatId: string): Promise<{ chat: VisitorChat; messages: ChatMessage[]; windowUntil: string; team: TeamMarks }> {
   const { data } = await api.get(`/widget-chats/${encodeURIComponent(chatId)}`);
   assertEnvelope(data, "Could not open that chat");
   return {
     chat: normalizeChat(data?.chat),
     messages: Array.isArray(data?.messages) ? data.messages.map(normalizeMessage) : [],
     windowUntil: typeof data?.window_until === "string" ? data.window_until : "",
+    team: toMarks(data?.team),
   };
 }
 

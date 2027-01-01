@@ -53,6 +53,7 @@ export function normalizeMessage(raw: unknown): ChatMessage {
     status: oneOf(r.status, DELIVERY, ""),
     error: toText(r.error),
     visibility: oneOf(r.visibility, ["public", "private"] as const, ""),
+    by: toText(r.by),
   };
 }
 

@@ -16,10 +16,13 @@ import type { CustomerHistory, InboxPage, InboxTab, ReachKind, ReachOptions } fr
 
 export type InboxQuery = { tab: InboxTab; q: string; before?: string | null; agentId?: string };
 
+/** Tabs that filter by state rather than channel. */
+const STATES: InboxTab[] = ["waiting", "mine", "unassigned"];
+
 export async function fetchInbox({ tab, q, before, agentId }: InboxQuery): Promise<InboxPage> {
   const params = {
-    channel: tab && tab !== "waiting" ? tab : undefined,
-    state: tab === "waiting" ? "waiting" : undefined,
+    channel: tab && !STATES.includes(tab) ? tab : undefined,
+    state: STATES.includes(tab) ? tab : undefined,
     q: q.trim() || undefined,
     before: before || undefined,
     agent_id: agentId || undefined,
