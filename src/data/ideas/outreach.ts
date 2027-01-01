@@ -23,10 +23,10 @@ export const OUTREACH: Idea[] = [
   },
   {
     title: "WhatsApp window outreach",
-    outcomes: ["Open chats messaged in time", "24-hour window respected", "Template needs flagged"],
+    outcomes: ["Open conversations answered", "Template for everyone else", "Nobody blocked by the 24h rule"],
     ready: true,
     platforms: ["whatsapp"],
-    description: "Message the contacts who opened a conversation in the last 24 hours, and flag anyone who now needs an approved template.",
+    description: "Message the contacts who wrote in the last 24 hours, and start everyone else on an approved WhatsApp template.",
   },
   {
     title: "Non-reply chase",
@@ -57,20 +57,9 @@ export const OUTREACH: Idea[] = [
   {
     title: "Auto-stop on reply",
     outcomes: ["Sequences stop on a reply", "No awkward double sends", "Conversation handed to you"],
+    ready: true,
     platforms: ["inbox"],
     description: "The moment someone answers, pull them out of every running sequence and hand the conversation to me.",
-  },
-  {
-    title: "Best-hour send times",
-    outcomes: ["Sends at each tag's best hour", "Per time zone", "More opens from the same tag"],
-    platforms: ["email", "sms"],
-    description: "Schedule each send for the hour that tag has historically opened most, per time zone.",
-  },
-  {
-    title: "Inbound reply triage",
-    outcomes: ["Replies sorted as they land", "Interested ones first", "A draft under each"],
-    platforms: ["inbox"],
-    description: "As replies land, sort them (interested, not now, wrong person, unsubscribe) and put a draft response under each.",
   },
   {
     title: "Warm reply to deal",
@@ -86,18 +75,11 @@ export const OUTREACH: Idea[] = [
   },
   // Keeping sends out of spam: the checks that used to be Deliverability.
   {
-    title: "Pre-send tag verification",
-    outcomes: ["Tag verified before sending", "Risky addresses held back", "Fewer bounces"],
-    ready: true,
-    platforms: ["email"],
-    description: "Before a campaign goes out, verify the tag and hold back every invalid, risky or catch-all address.",
-  },
-  {
     title: "Pre-flight check",
-    outcomes: ["Tag, domain and copy checked", "Send held on a failure", "Nothing goes out broken"],
+    outcomes: ["Invalid addresses held back", "Domain records checked", "Copy checked for spam words"],
     ready: true,
     platforms: ["email"],
-    description: "Before anything goes out, check the tag, the domain records and the copy, and hold the send if any of the three fails.",
+    description: "Before anything goes out, verify the tag and hold back invalid, risky and catch-all addresses, check the domain records and the copy, and stop the send if any of them fails.",
   },
   {
     title: "Bounce clean-up",
@@ -118,18 +100,6 @@ export const OUTREACH: Idea[] = [
     platforms: ["email"],
     description: "When I add a sender, ramp its volume gradually over its first weeks instead of sending everything at once.",
   },
-  {
-    title: "Spam placement alerts",
-    outcomes: ["Placement watched per send", "Spam alerts straight away", "Domains caught early"],
-    platforms: ["email"],
-    description: "Watch inbox placement per campaign and alert me as soon as one of my domains starts going to spam.",
-  },
-  {
-    title: "Sender rotation",
-    outcomes: ["Big sends spread out", "No mailbox overloaded", "Steady volume per sender"],
-    platforms: ["email"],
-    description: "Spread a big send across my connected mailboxes so no single sender carries a volume spike.",
-  },
   // Reading how sends did, to plan the next one.
   {
     title: "Channel comparison",
@@ -139,10 +109,10 @@ export const OUTREACH: Idea[] = [
     description: "Each month, compare replies and closed deals per channel and tell me where to put the next campaign.",
   },
   {
-    title: "Send-time report",
-    outcomes: ["Best day and hour per tag", "Built from your own sends", "Next schedule set by it"],
+    title: "Best send times",
+    outcomes: ["Best day and hour per tag", "Per time zone", "Used for the next send"],
     ready: true,
-    platforms: ["email"],
-    description: "Tell me which day and hour my sends do best, per tag, and use it for the next schedule.",
+    platforms: ["email", "sms"],
+    description: "Tell me which day and hour each tag opens most, per time zone, and schedule the next send for it.",
   },
 ];

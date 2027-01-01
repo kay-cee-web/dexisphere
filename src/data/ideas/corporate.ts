@@ -11,10 +11,10 @@ export const CORPORATE: Idea[] = [
   },
   {
     title: "Meeting minutes with owners",
-    outcomes: ["Decisions recorded", "Owners and dates", "Tasks created"],
+    outcomes: ["Summary and decisions", "Owners and dates", "Tasks created"],
     ready: true,
     platforms: [],
-    description: "After a meeting, turn my notes into minutes with decisions, owners and dates, and create the tasks.",
+    description: "After a call or meeting, turn the transcript or notes into minutes with the decisions, objections, owners and dates, and create the tasks.",
   },
   {
     title: "Handover before time off",
@@ -45,12 +45,6 @@ export const CORPORATE: Idea[] = [
     description: "Every Monday, list the tasks and deals nobody owns, and the ones sitting with someone who's away.",
   },
   {
-    title: "Answer from our own docs",
-    outcomes: ["Answers from your docs", "The source named", "Fewer repeat questions"],
-    platforms: [],
-    description: "When someone asks how we do something, answer from our documents and say which one it came from.",
-  },
-  {
     title: "Process written down",
     outcomes: ["Steps written out", "Easy for someone new", "No more asking twice"],
     ready: true,
@@ -58,10 +52,10 @@ export const CORPORATE: Idea[] = [
     description: "When I describe how we do something, write it up as steps someone new could follow without asking.",
   },
   {
-    title: "Supplier renewal watch",
-    outcomes: ["A reminder a month ahead", "What you pay", "What you agreed"],
+    title: "Renewal watch",
+    outcomes: ["A month's notice", "What you pay and agreed", "Time to change it"],
     platforms: ["email"],
-    description: "A month before a contract renews, remind me with what we pay and what we agreed.",
+    description: "A month before anything renews (a supplier contract, insurance, a licence, a subscription), remind me with what we pay and what we agreed, while I can still change it.",
   },
   {
     title: "CV screening",

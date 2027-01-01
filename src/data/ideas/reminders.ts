@@ -20,16 +20,10 @@ export const REMINDERS: Idea[] = [
     description: "When a tracking number says delivered, tell me straight away.",
   },
   {
-    title: "Grocery reminder",
-    outcomes: ["What's running low", "Shopping list drafted", "Every Sunday"],
-    platforms: [],
-    description: "Every Sunday evening, remind me what's running low and draft the week's shopping list.",
-  },
-  {
     title: "Weekly meal plan",
-    outcomes: ["A week of meals planned", "A shopping list to match", "Every Saturday"],
+    outcomes: ["A week of meals", "What's running low", "One shopping list"],
     platforms: [],
-    description: "Every Saturday morning, draft a meal plan for the week and the shopping list that goes with it.",
+    description: "Every Saturday morning, draft the week's meal plan, note what's running low and write the one shopping list for both.",
   },
   {
     title: "Trash day reminder",
@@ -48,12 +42,6 @@ export const REMINDERS: Idea[] = [
     outcomes: ["A week's notice", "A gift idea suggested", "No missed birthdays"],
     platforms: ["email"],
     description: "A week before a birthday I've told you about, remind me and suggest something to send.",
-  },
-  {
-    title: "Renewal watch",
-    outcomes: ["Renewals flagged early", "Time to change plans", "Insurance to subscriptions"],
-    platforms: ["email"],
-    description: "Before anything renews — insurance, a licence, a subscription — tell me while I can still change it.",
   },
   {
     title: "Hydration reminder",

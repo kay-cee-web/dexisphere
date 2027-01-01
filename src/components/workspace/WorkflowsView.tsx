@@ -48,7 +48,7 @@ export function WorkflowsView() {
         />
 
         <WorkspaceConnectorFlows>
-          <TileGrid>
+          <TileGrid portraits>
             {ideas.map((idea) => (
               <IdeaCard
                 key={`${idea.category}-${idea.title}`}

@@ -4,16 +4,16 @@ import type { Idea } from "@/types/idea";
 export const WORK: Idea[] = [
   {
     title: "Morning briefing",
-    outcomes: ["Unread mail digested", "Today's meetings", "Tasks due, in one note"],
+    outcomes: ["Unread mail digested", "Today's meetings and who with", "Tasks due, pushed ones flagged"],
     platforms: ["inbox", "calendar"],
-    description: "Every morning, digest my unread mail, today's meetings and the tasks due, in that order, as one short note.",
+    description: "Every morning, send one short note: my unread mail, today's appointments with who each one is with, and the tasks due, flagging the ones I've pushed back twice.",
   },
   {
     title: "Meeting prep",
-    outcomes: ["Prep 30 minutes before", "Everything you've sent them", "What they've done since"],
+    outcomes: ["What we know about them", "Everything since last contact", "What to read first"],
     ready: true,
     platforms: [],
-    description: "Half an hour before a meeting, summarise everything we've sent that contact and everything they've done since.",
+    description: "Half an hour before a meeting, gather what we know about the company and contact, everything we've sent and they've done since, and what I should read first.",
   },
   {
     title: "End of day wrap-up",
@@ -23,12 +23,6 @@ export const WORK: Idea[] = [
     description: "Every evening, summarise what got done today and draft tomorrow's list from what's still open.",
   },
   {
-    title: "Daily task reminders",
-    outcomes: ["Today's tasks each morning", "Twice-pushed tasks flagged", "Nothing slips quietly"],
-    platforms: [],
-    description: "Every morning, remind me of the tasks due today and the ones I've already pushed back twice.",
-  },
-  {
     title: "Unanswered email nudge",
     outcomes: ["A nudge after a day", "A one-line summary", "No reply left hanging"],
     platforms: ["inbox"],
@@ -36,25 +30,22 @@ export const WORK: Idea[] = [
   },
   {
     title: "Email triage",
-    outcomes: ["Inbox ranked by priority", "Urgent requests flagged", "A draft under each"],
-    platforms: ["email"],
-    description: "As mail lands, rank it by priority, flag the urgent requests and follow-ups, and put a context-aware draft under each.",
-  },
-  {
-    title: "Call analysis",
-    outcomes: ["Call summary", "Needs and objections", "Decisions and action items"],
-    platforms: [],
-    description: "After a sales or support call, turn the transcript into a briefing: summary, needs, objections, decisions and action items.",
+    outcomes: ["Sorted by category and priority", "Replies sorted: interested, not now, unsubscribe", "A draft under each"],
+    ready: true,
+    platforms: ["inbox"],
+    description: "As mail lands, including replies to my campaigns, sort it by category and priority, flag what's urgent, and put a draft reply under each for me to approve.",
   },
   {
     title: "New ticket alert",
     outcomes: ["Ticket details sent", "Context gathered", "Start without digging"],
+    ready: true,
     platforms: ["jira"],
     description: "When a ticket is assigned to me, send me the details and whatever context you can find on it.",
   },
   {
     title: "PR review reminder",
     outcomes: ["Reminder after two hours", "Direct link to the review", "Reviews don't stall"],
+    ready: true,
     platforms: ["github"],
     description: "When a review assigned to me has sat two hours, remind me with a direct link to it.",
   },
@@ -64,13 +55,6 @@ export const WORK: Idea[] = [
     ready: true,
     platforms: [],
     description: "When I list what's on my plate, turn it into a day with times against it, built around the meetings already booked.",
-  },
-  {
-    title: "Day's calendar brief",
-    outcomes: ["Today's appointments", "Who each one is with", "What you last agreed"],
-    ready: true,
-    platforms: [],
-    description: "Every morning, list today's appointments with who each one is with and what we last agreed.",
   },
   {
     title: "Appointment booking",
@@ -103,24 +87,28 @@ export const WORK: Idea[] = [
   {
     title: "New sheet row, handled",
     outcomes: ["Every new row picked up", "A reply or task for each", "Status written back"],
+    ready: true,
     platforms: ["google_sheet"],
     description: "When a new row is added to my Google Sheet, email the person on it, create a follow-up task and mark the row done.",
   },
   {
     title: "Notion request tracker",
     outcomes: ["New requests noticed", "Owner and due date set", "You told the moment it lands"],
+    ready: true,
     platforms: ["notion"],
     description: "When a new item lands in my Notion requests database, set an owner and a due date and tell me what it is.",
   },
   {
     title: "Appointment confirmation calls",
     outcomes: ["A call the day before", "Confirmed or moved on the spot", "Fewer no-shows"],
+    ready: true,
     platforms: ["phone", "calendar"],
     description: "The afternoon before each appointment, phone the customer to confirm it, and move it if the time no longer works.",
   },
   {
     title: "Answer my business phone",
     outcomes: ["Every call picked up", "Questions answered, times booked", "A summary after each call"],
+    ready: true,
     platforms: ["phone"],
     description: "Answer calls to my business number, answer questions from my knowledge, book appointments and send me a summary of each call.",
   },

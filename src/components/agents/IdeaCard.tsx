@@ -2,14 +2,16 @@
 
 import type { ReactNode } from "react";
 import { CircleCheck, CircleDashed, PlugZap } from "lucide-react";
+import { Button } from "@/components/ui/Button";
 import { Pill } from "@/components/ui/Pill";
+import { ideaCharacter } from "@/data/characters";
 import { readinessOf, type CategorizedIdea } from "@/data/ideas";
 import { useWorkspaceSetup } from "@/hooks/useWorkspaceSetup";
 import { cn } from "@/lib/cn";
 import { connectorsFor } from "@/lib/setup/connectorsFor";
 import type { Idea } from "@/types/idea";
 import { AgentIcon } from "./AgentIcon";
-import { IdeaCover } from "./IdeaCover";
+import { PortraitCard } from "./PortraitCard";
 import { PlatformLogos } from "./PlatformLogos";
 
 type IdeaCardProps = {
@@ -66,18 +68,25 @@ export function IdeaCard({ idea, onPick, action = "Use", variant = "cover", disa
 
   if (variant === "cover") {
     return (
-      <article
-        data-disabled={disabled || undefined}
-        className="group relative grid content-start gap-3 transition-opacity data-disabled:opacity-60"
-      >
-        <IdeaCover idea={idea} category={idea.category} readiness={readiness} />
-        <div className="flex min-w-0 items-center gap-3 px-1">
-          <h3 className="min-w-0 flex-1 font-sans text-base font-medium tracking-normal text-ink group-hover:text-accent">
-            <PickButton {...pick} rounded="after:rounded-2xl">{idea.title}</PickButton>
-          </h3>
-          <PlatformLogos items={connectors} />
-        </div>
-      </article>
+      <PortraitCard
+        portrait={ideaCharacter(idea.category, idea.title)}
+        disabled={disabled}
+        badge={{ label: readiness.label, tone: readiness.ready ? "good" : readiness.tone === "warn" ? "warn" : "neutral", title: readiness.reason }}
+        eyebrow={idea.category}
+        title={
+          <PickButton {...pick} rounded="after:rounded-3xl">
+            {idea.title}
+          </PickButton>
+        }
+        about={idea.description}
+        outcomes={idea.outcomes}
+        meta={<PlatformLogos items={connectors} />}
+        action={
+          <Button size="sm" variant="secondary" onClick={pick.onClick} disabled={disabled}>
+            {action}
+          </Button>
+        }
+      />
     );
   }
 

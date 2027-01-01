@@ -103,7 +103,7 @@ export function IdeaBrowser({
       ) : (
         // The cards' logos connect and disconnect in place; this holds their dialogs.
         <WorkspaceConnectorFlows onChanged={onConnected}>
-          <TileGrid>
+          <TileGrid portraits>
             {shownRoles.map((role) => (
               <RoleCard key={`role-${role.role}`} role={role} onSetUp={() => onSetUp?.(role)} disabled={disabled} />
             ))}

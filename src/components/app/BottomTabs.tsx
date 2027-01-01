@@ -6,7 +6,9 @@ import { MAIN_NAV, SETTINGS_NAV } from "@/data/nav";
 import { cn } from "@/lib/cn";
 import { isActivePath, isAgentWorkspace } from "@/lib/ui/nav";
 
-const TABS = [...MAIN_NAV, SETTINGS_NAV];
+/** Five fit a phone's width; Briefing, Meetings and Notes stay in the drawer. */
+const PHONE_TABS = new Set(["/", "/agents/all", "/agents/workbench", "/records"]);
+const TABS = [...MAIN_NAV.filter((item) => PHONE_TABS.has(item.href)), SETTINGS_NAV];
 
 /**
  * Below `lg`, the sections as a tab bar under <main>. It sits in the flow rather than

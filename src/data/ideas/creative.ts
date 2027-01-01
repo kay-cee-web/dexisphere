@@ -3,12 +3,6 @@ import type { Idea } from "@/types/idea";
 /** Making the words and pictures: Macrid's content generator, widened. */
 export const CREATIVE: Idea[] = [
   {
-    title: "Social content per platform",
-    outcomes: ["Post ideas and hooks", "Captions in your voice", "Held for your approval"],
-    platforms: ["facebook"],
-    description: "When I give you a campaign goal and a platform, draft the post ideas, hooks and captions in my brand voice and hold them for approval.",
-  },
-  {
     title: "SEO content briefs",
     outcomes: ["Metadata written", "Heading outline", "A first draft to edit"],
     platforms: [],
@@ -41,12 +35,6 @@ export const CREATIVE: Idea[] = [
     ready: true,
     platforms: ["creativeklux"],
     description: "When a campaign is written, generate the images to go with it in my colours and sizes.",
-  },
-  {
-    title: "Weekly post queue",
-    outcomes: ["The week's posts drafted", "From what you're working on", "Held for your approval"],
-    platforms: ["facebook"],
-    description: "Every Monday, draft the week's posts from what I'm working on and hold them for me to approve.",
   },
   {
     title: "Newsletter from the month",

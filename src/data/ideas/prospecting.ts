@@ -16,8 +16,8 @@ export const PROSPECTING: Idea[] = [
   {
     title: "Decision-maker lookup",
     outcomes: ["Owner or lead found", "Profile on every record", "Pitch the right person"],
-    platforms: [],
-    description: "For every company I capture, find the owner or marketing lead and attach their profile to the customer record.",
+    platforms: ["google_maps"],
+    description: "For every company I capture, find the owner or marketing lead on its website and listings and add their name and role to the customer record.",
   },
   {
     title: "Customer detail enrichment",
@@ -31,12 +31,6 @@ export const PROSPECTING: Idea[] = [
     ready: true,
     platforms: [],
     description: "When I open a company, report its size, industry, revenue band and everyone else already on file there.",
-  },
-  {
-    title: "Competitor audience watch",
-    outcomes: ["Rivals' audience surfaced", "Niche matches kept", "A watch tag that grows weekly"],
-    platforms: ["facebook"],
-    description: "Every week, pull the businesses engaging with my competitors and add the ones that match my niche under a watch tag.",
   },
   {
     title: "Duplicate merge on import",
@@ -65,9 +59,9 @@ export const PROSPECTING: Idea[] = [
   },
   {
     title: "Monthly contact cleanup",
-    outcomes: ["Duplicates merged", "Broken records fixed", "Cold contacts archived"],
-    platforms: [],
-    description: "Every month, merge duplicate contacts, fix broken records, and archive the ones that have gone cold.",
+    outcomes: ["Duplicates merged", "Broken records fixed", "Six-month silent retired"],
+    platforms: ["email"],
+    description: "Every month, merge duplicate contacts, fix broken records, and retire the ones who haven't opened anything in six months so my sending reputation holds.",
   },
   // List health and what each list is worth.
   {
@@ -85,12 +79,6 @@ export const PROSPECTING: Idea[] = [
     description: "Rank my tags by how they actually perform — opens, replies and deals — not by how big they are.",
   },
   {
-    title: "Inactive address retirement",
-    outcomes: ["Six-month sleepers retired", "Sender reputation kept", "Better opens on every send"],
-    platforms: ["email"],
-    description: "Each month, retire the contacts who haven't opened anything in six months so my reputation holds.",
-  },
-  {
     title: "Cost per customer tracking",
     outcomes: ["Cost per customer by tag", "Cost per closed deal", "Tags ranked weekly"],
     platforms: [],
@@ -99,6 +87,7 @@ export const PROSPECTING: Idea[] = [
   {
     title: "Customers into Airtable",
     outcomes: ["Every new customer copied", "Source and status filled in", "One table you already use"],
+    ready: true,
     platforms: ["airtable"],
     description: "Copy every new customer into my Airtable table with their source, status and contact details.",
   },

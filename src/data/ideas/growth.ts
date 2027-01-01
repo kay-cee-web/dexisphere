@@ -28,12 +28,6 @@ export const GROWTH: Idea[] = [
     description: "Every Monday, gather last week's reviews and customer replies and summarise the themes worth acting on.",
   },
   {
-    title: "Competitor watch",
-    outcomes: ["Rivals' sites checked weekly", "New features spotted", "Price changes flagged"],
-    platforms: [],
-    description: "Every week, check my competitors' sites and tell me when they ship a feature or change their pricing.",
-  },
-  {
     title: "Win-back run",
     outcomes: ["Lapsed customers found", "An offer drafted for each", "Run every quarter"],
     platforms: ["email"],
@@ -55,8 +49,9 @@ export const GROWTH: Idea[] = [
   {
     title: "Review requests",
     outcomes: ["Asked after a happy close", "Pointed to the right page", "More reviews that count"],
-    platforms: ["google_business", "email"],
-    description: "After a happy close, ask for the review and point them at the page where it counts.",
+    ready: true,
+    platforms: [],
+    description: "After a happy visit or close, text or email the review request and send them straight to my Google review page.",
   },
   {
     title: "Why we lose",
@@ -68,6 +63,7 @@ export const GROWTH: Idea[] = [
   {
     title: "Store health check",
     outcomes: ["Products and stock read", "Low stock flagged", "What's worth pushing"],
+    ready: true,
     platforms: ["shopify"],
     description: "Read my store's products, stock and orders, and flag what's running out and what's worth pushing.",
   },
@@ -88,18 +84,20 @@ export const GROWTH: Idea[] = [
   {
     title: "Metric dip alerts",
     outcomes: ["Rates watched daily", "Dips caught early", "Alerts as they happen"],
-    platforms: ["slack"],
+    platforms: ["email"],
     description: "Watch my open, reply and conversion rates daily and tell me as soon as one falls out of its usual range.",
   },
   {
     title: "Shopify order follow-up",
     outcomes: ["Thank-you on every order", "Customer saved to your list", "Review asked a week later"],
+    ready: true,
     platforms: ["shopify", "email"],
     description: "When a new Shopify order comes in, thank the customer by email, save them as a customer and ask for a review a week later.",
   },
   {
     title: "Keep HubSpot up to date",
     outcomes: ["New customers in HubSpot", "Deals created as they open", "Notes after every call"],
+    ready: true,
     platforms: ["hubspot"],
     description: "Whenever I get a new customer, add or update them in HubSpot, open a deal when they book, and log a note after each call.",
   },
