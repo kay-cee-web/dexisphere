@@ -36,7 +36,7 @@ export function WhatsAppCampaignsView({ switcher }: { switcher: ReactNode }) {
       empty={{
         icon: <MessageCircle />,
         title: "No WhatsApp broadcasts yet",
-        description: "Ask an agent to message a list on WhatsApp. It needs WhatsApp Business connected in Dexisphere.",
+        description: "Ask an agent to message everyone with a tag on WhatsApp. It needs WhatsApp Business connected in Dexisphere.",
       }}
     />
   );

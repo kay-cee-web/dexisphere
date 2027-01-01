@@ -43,7 +43,7 @@ export function EmailCampaignsView({ switcher }: { switcher: ReactNode }) {
       empty={{
         icon: <Mail />,
         title: "No email campaigns yet",
-        description: "Ask an agent to verify a list and send it an email.",
+        description: "Ask an agent to verify a tag's emails and send them one.",
       }}
     />
   );

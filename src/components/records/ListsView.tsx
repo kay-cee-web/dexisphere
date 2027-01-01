@@ -1,81 +1,76 @@
 "use client";
 
 import { useState } from "react";
-import { ListChecks, Pencil, Trash } from "lucide-react";
+import { Pencil, Plus, Tags, Trash } from "lucide-react";
 import { toast } from "sonner";
+import { TagEditModal } from "@/components/tags/TagEditModal";
+import { TagPill } from "@/components/tags/TagPill";
+import { Button } from "@/components/ui/Button";
 import { ConfirmModal } from "@/components/ui/ConfirmModal";
 import type { Column } from "@/components/ui/DataTable";
 import { useAsync } from "@/hooks/useAsync";
 import { extractApiError } from "@/lib/api/errors";
-import { deleteList, fetchLists } from "@/services/lists";
-import type { RecordList } from "@/types/records";
-import { CreatedCell, StackCell } from "./cells";
-import { ListEditModal } from "./ListEditModal";
+import { deleteTag, fetchTags } from "@/services/tags";
+import type { Tag } from "@/types/tags";
+import { CreatedCell, TextCell } from "./cells";
 import { RecordsView } from "./RecordsView";
 import { actionsColumn } from "./rowActions";
 
-const columns: Column<RecordList>[] = [
-  {
-    key: "name",
-    header: "List",
-    cell: (list) => <StackCell primary={list.name} secondary={list.description} />,
-  },
-  { key: "contacts", header: "Contacts", numeric: true, cell: (list) => list.contactsCount },
-  { key: "id", header: "ID", wide: true, cell: (list) => <span className="font-mono text-xs text-muted">{list.id}</span> },
-  { key: "created", header: "Created", cell: (list) => <CreatedCell value={list.createdAt} /> },
+const columns: Column<Tag>[] = [
+  { key: "name", header: "Tag", cell: (t) => <TagPill tag={t} /> },
+  { key: "customers", header: "Customers", numeric: true, cell: (t) => <TextCell value={(t.customers ?? 0).toLocaleString()} /> },
+  { key: "created", header: "Made", cell: (t) => <CreatedCell value={t.createdAt || null} /> },
 ];
 
+/**
+ * Records › Tags (lists became tags, 2027-01-01): every tag with how many
+ * customers carry it. A customer can have many. Opening one lists its
+ * customers; deleting one never deletes them.
+ */
 export function ListsView() {
-  const rows = useAsync(fetchLists, [], "Could not load your lists");
-  const [pending, setPending] = useState<RecordList | null>(null);
-  const [editing, setEditing] = useState<RecordList | null>(null);
+  const rows = useAsync(fetchTags, [], "Could not load your tags");
+  const [pending, setPending] = useState<Tag | null>(null);
+  const [editing, setEditing] = useState<Tag | "new" | null>(null);
 
-  async function remove(list: RecordList) {
+  async function remove(tag: Tag) {
     try {
-      await deleteList(list.id);
-      toast.success(`Deleted “${list.name}”.`);
+      await deleteTag(tag.id);
+      toast.success(`Deleted “${tag.name}”. Its customers stay.`);
       rows.reload();
       return true;
     } catch (err) {
-      toast.error(extractApiError(err, "Could not delete the list"));
+      toast.error(extractApiError(err, "Could not delete the tag"));
       return false;
     }
   }
 
   const withActions = [
     ...columns,
-    actionsColumn<RecordList>([
-      { label: "Edit list", icon: <Pencil />, onSelect: setEditing },
-      { label: "Delete list", icon: <Trash />, tone: "danger", onSelect: setPending },
+    actionsColumn<Tag>([
+      { label: "Edit tag", icon: <Pencil />, onSelect: setEditing },
+      { label: "Delete tag", icon: <Trash />, tone: "danger", onSelect: setPending },
     ]),
   ];
 
   return (
     <>
       <RecordsView
-        noun="lists"
+        noun="tags"
         rows={rows}
         columns={withActions}
-        rowKey={(list) => list.id}
-        rowHref={(list) => `/records/lists/${list.id}`}
-        matches={(list, q) => list.name.toLowerCase().includes(q) || list.description.toLowerCase().includes(q)}
-        searchPlaceholder="Search lists"
-        empty={{
-          icon: <ListChecks />,
-          title: "No lists yet",
-          description: "Ask an agent to build one, e.g. “Create a list of dentists in Lagos”.",
-        }}
+        rowKey={(t) => t.id}
+        rowHref={(t) => `/records/lists/${t.listId}`}
+        matches={(t, q) => t.name.toLowerCase().includes(q)}
+        searchPlaceholder="Search tags"
+        toolbar={<Button type="button" size="sm" iconRight={<Plus className="size-3.5" />} onClick={() => setEditing("new")}>New tag</Button>}
+        empty={{ icon: <Tags />, title: "No tags yet", description: "Make one here, tag customers on their page, or ask an agent, e.g. “Tag everyone who booked a facial as Facials”." }}
       />
-      {editing && <ListEditModal list={editing} onClose={() => setEditing(null)} onSaved={rows.reload} />}
+      {editing && <TagEditModal tag={editing === "new" ? null : editing} onClose={() => setEditing(null)} onSaved={() => { setEditing(null); rows.reload(); }} />}
       {pending && (
         <ConfirmModal
           title={`Delete “${pending.name}”?`}
-          description={
-            pending.contactsCount > 0
-              ? `The list goes for good. Its ${pending.contactsCount} customers stay in your workspace.`
-              : "The list goes for good. This can't be undone."
-          }
-          confirmLabel="Delete list"
+          description={`The tag comes off ${pending.customers ? `its ${pending.customers} customers` : "everyone"}. The customers themselves stay, with their other tags.`}
+          confirmLabel="Delete tag"
           onConfirm={() => remove(pending)}
           onClose={() => setPending(null)}
         />

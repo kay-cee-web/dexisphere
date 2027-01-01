@@ -41,7 +41,7 @@ export type ChatMessage = { id: string; role: ChatRole; text: string; at: string
 
 /** web = the website chat; sms and whatsapp = the agent's phone line, one thread per customer number; messenger and instagram = a Facebook Page. */
 /** facebook_comment and instagram_comment: a comment on one of the Page's posts, one conversation per top-level comment. */
-export type ChatChannel = "web" | "sms" | "whatsapp" | "messenger" | "instagram" | "facebook_comment" | "instagram_comment";
+export type ChatChannel = "web" | "sms" | "whatsapp" | "messenger" | "instagram" | "telegram" | "facebook_comment" | "instagram_comment";
 
 /** One customer conversation (`/widget-chats`): a website chat, or a text or WhatsApp thread. */
 export type VisitorChat = {

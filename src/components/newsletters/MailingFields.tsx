@@ -50,7 +50,7 @@ export function MailingFields({ draft, oneSend, sender, senders }: MailingFields
         <div className="grid items-start gap-4 sm:grid-cols-2">
           <Field id="mailing-list" label="Send to" error={lists.error ?? undefined}>
             <Select id="mailing-list" value={draft.listId} disabled={!lists.data} onChange={(e) => draft.setListId(e.target.value)}>
-              <option value="">{lists.data ? "Pick a list" : "Loading…"}</option>
+              <option value="">{lists.data ? "Pick a tag" : "Loading…"}</option>
               {lists.data?.map((list) => <option key={list.id} value={list.id}>{list.name} ({list.contactsCount.toLocaleString()})</option>)}
             </Select>
           </Field>

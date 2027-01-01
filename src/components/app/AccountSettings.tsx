@@ -5,6 +5,7 @@ import { PlanPanel } from "@/components/billing/PlanPanel";
 import { DevelopersPanel } from "@/components/developer/DevelopersPanel";
 import { BusinessPanel } from "@/components/industry/BusinessPanel";
 import { InboxAssistantPanel } from "@/components/inbox/setup/InboxAssistantPanel";
+import { TelegramPanel } from "@/components/telegram/TelegramPanel";
 import { MetaPagesPanel } from "@/components/meta/MetaPagesPanel";
 import { NotificationSettingsPanel } from "@/components/notifications/NotificationSettingsPanel";
 import { useAuth } from "@/hooks/useAuth";
@@ -46,6 +47,7 @@ export function AccountSettings() {
         {section === "mailboxes" && <MailboxesPanel />}
         {section === "inbox" && <InboxAssistantPanel />}
         {section === "social" && <MetaPagesPanel />}
+        {section === "telegram" && <TelegramPanel />}
         {section === "personal" && user && <PersonalPanel user={user} onSignOut={() => void signOut()} />}
         {section === "notifications" && <NotificationSettingsPanel />}
         {section === "appearance" && <AppearancePanel />}

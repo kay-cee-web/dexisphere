@@ -22,6 +22,8 @@ export type Lead = {
   status: string;
   score: number | null;
   listId: string;
+  /** Its tags (lists became tags, 2027-01-01); a customer can have many. */
+  tags: { id: string; name: string; color: string }[];
   createdAt: string | null;
 };
 

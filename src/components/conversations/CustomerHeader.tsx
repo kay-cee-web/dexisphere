@@ -1,7 +1,6 @@
 "use client";
 
-import Link from "next/link";
-import { Globe, ListChecks, Mail, MapPin, Pencil, Phone } from "lucide-react";
+import { Globe, Mail, MapPin, Pencil, Phone } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Pill } from "@/components/ui/Pill";
 import { formatDate, initialsOf, timeAgo } from "@/lib/format";
@@ -30,12 +29,6 @@ export function CustomerHeader({ customer: c, lastContact, onEdit }: Props) {
           {c.phone && <li className="inline-flex items-center gap-1.5"><Phone className="size-4" aria-hidden /><a href={`tel:${c.phone.replace(/[^\d+]/g, "")}`} className="font-mono hover:text-ink hover:underline">{c.phone}</a></li>}
           {where && <li className="inline-flex items-center gap-1.5"><MapPin className="size-4" aria-hidden />{where}</li>}
           {site && <li className="inline-flex items-center gap-1.5"><Globe className="size-4" aria-hidden /><a href={c.website.startsWith("http") ? c.website : `https://${c.website}`} target="_blank" rel="noreferrer" className="hover:text-ink hover:underline">{site}</a></li>}
-          {c.listId && (
-            <li className="inline-flex items-center gap-1.5">
-              <ListChecks className="size-4" aria-hidden />
-              <Link href={`/records/lists/${encodeURIComponent(c.listId)}`} className="hover:text-ink hover:underline">{c.listName || `List ${c.listId}`}</Link>
-            </li>
-          )}
         </ul>
         <p className="text-xs text-muted">
           {c.source && <>From {c.source} · </>}

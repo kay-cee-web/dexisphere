@@ -1,11 +1,12 @@
 import type { CampaignSender } from "@/types/campaigns";
 import type { PhoneCall } from "@/types/phone";
+import type { Tag } from "@/types/tags";
 import type { Teammate } from "@/types/team";
 import type { WhatsappTemplate } from "@/types/whatsapp";
 import type { VisitorChat } from "@/types/websiteChat";
 
 /** web = the website chat; sms and whatsapp = an agent's phone line; messenger and instagram = a Facebook Page; call = a phone call; email = a sorted email. */
-export type InboxChannel = "web" | "sms" | "whatsapp" | "messenger" | "instagram" | "facebook_comment" | "instagram_comment" | "call" | "email";
+export type InboxChannel = "web" | "sms" | "whatsapp" | "messenger" | "instagram" | "telegram" | "facebook_comment" | "instagram_comment" | "call" | "email";
 /** `comments` lists Facebook and Instagram comments together. */
 /** `mine` = given to the signed-in person; `unassigned` = needs a person and nobody has it. */
 export type InboxTab = "" | "waiting" | "mine" | "unassigned" | "comments" | InboxChannel;
@@ -73,7 +74,7 @@ export type EmailThread = {
   team: TeamMarks;
 };
 
-export type InboxCounts = { waiting: number; mine: number; unassigned: number; web: number; sms: number; whatsapp: number; messenger: number; instagram: number; comments: number; call: number; email: number; missed: number };
+export type InboxCounts = { waiting: number; mine: number; unassigned: number; web: number; sms: number; whatsapp: number; messenger: number; instagram: number; telegram: number; comments: number; call: number; email: number; missed: number };
 
 export type InboxPage = { items: InboxItem[]; nextBefore: string | null; counts: InboxCounts };
 
@@ -130,6 +131,7 @@ export type ReachNeed = "phone" | "whatsapp" | "mailbox";
 
 export type CustomerHistory = {
   customer: CustomerProfile;
+  tags: Tag[];
   summary: {
     conversations: number;
     calls: number;

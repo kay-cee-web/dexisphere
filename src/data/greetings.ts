@@ -25,7 +25,7 @@ export const GREETINGS: AgentGreeting[] = [
     hello: (name) => `Hello ${name} 👋`,
     title: "I'm ready when you are",
     paragraphs: [
-      "Give me a job and I'll get on with it — build a customer list, write the follow-up, send it, and tell you how it went.",
+      "Give me a job and I'll get on with it — find customers and tag them, write the follow-up, send it, and tell you how it went.",
       "Whatever I make lands in [records], and every reply ends with a list of what I changed.",
       "If you want me to work differently, edit my [instructions] or connect more tools in [plugins]. I can also run things on a schedule.",
     ],
@@ -45,7 +45,7 @@ export const GREETINGS: AgentGreeting[] = [
     hello: (name) => `Welcome, ${name} 👋`,
     title: "your new agent is set up",
     paragraphs: [
-      "Think of me as a teammate who acts. Ask for a list of prospects, a campaign, a summary of how things are going — I'll do it, not just plan it.",
+      "Think of me as a teammate who acts. Ask for new prospects, a campaign, a summary of how things are going — I'll do it, not just plan it.",
       "My work is saved where you can find it, in [records], and each reply shows exactly what I touched.",
       "My [instructions] say how I should work, and you can change them any time. Connect the services I should use in [plugins].",
     ],
@@ -56,7 +56,7 @@ export const GREETINGS: AgentGreeting[] = [
     title: "what are we working on?",
     paragraphs: [
       "I can find customers, write and send messages, keep your calendar moving and report back on results, all from this chat.",
-      "Check on me any time: the lists, customers, tasks and campaigns I make appear in [records], and every reply says what changed.",
+      "Check on me any time: the tags, customers, tasks and campaigns I make appear in [records], and every reply says what changed.",
       "Want a different tone, a stricter rule or a regular routine? Update my [instructions], or connect another tool in [plugins].",
     ],
     closing: "Pick a suggestion, or give me your first task.",
@@ -85,7 +85,7 @@ export const GREETINGS: AgentGreeting[] = [
     hello: (name) => `Hello ${name} 👋`,
     title: "let's put me to work",
     paragraphs: [
-      "Ask me a question or give me a task. I'll answer directly, or do the work — build the list, send the message, book the call.",
+      "Ask me a question or give me a task. I'll answer directly, or do the work — find the customers, send the message, book the call.",
       "You'll always know what happened: changes are listed under each reply and saved in [records].",
       "Tell me how you'd like to work together. My [instructions] can change at any time, and [plugins] is where you connect your tools.",
     ],

@@ -24,7 +24,7 @@ const NOTES: { Icon: typeof Coins; title: string; body: ReactNode }[] = [
   {
     Icon: TriangleAlert,
     title: "Running out loses nothing",
-    body: "At zero the agent says so and stops charging. Agents, conversations, lists and records stay where they are.",
+    body: "At zero the agent says so and stops charging. Agents, conversations, tags and records stay where they are.",
   },
 ];
 

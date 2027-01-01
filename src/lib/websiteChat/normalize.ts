@@ -10,7 +10,7 @@ const hex = (v: unknown) => (/^#[0-9a-f]{6}$/i.test(toText(v)) ? toText(v) : DEF
 const ASK: AskEmail[] = ["none", "optional", "required"];
 const STATUSES: ChatStatus[] = ["open", "waiting", "human", "closed"];
 const ROLES: ChatRole[] = ["visitor", "agent", "owner"];
-const CHANNELS: ChatChannel[] = ["web", "sms", "whatsapp", "messenger", "instagram", "facebook_comment", "instagram_comment"];
+const CHANNELS: ChatChannel[] = ["web", "sms", "whatsapp", "messenger", "instagram", "telegram", "facebook_comment", "instagram_comment"];
 const DELIVERY: DeliveryStatus[] = ["sent", "delivered", "read", "failed"];
 
 export function normalizeWebsiteChat(raw: unknown, defaults?: unknown): WebsiteChat {
@@ -102,7 +102,7 @@ export function normalizeConfig(raw: unknown): WidgetConfig {
 
 /** Who a chat is with, for lists and headings. */
 export const visitorOf = (c: Pick<VisitorChat, "visitorName" | "visitorEmail" | "contact"> & { channel?: VisitorChat["channel"] }) =>
-  c.visitorName || c.visitorEmail || (isPageChannel(c.channel) ? PAGE_STRANGER[c.channel as PageChannel] : c.contact || "Visitor");
+  c.visitorName || c.visitorEmail || (isPageChannel(c.channel) ? PAGE_STRANGER[c.channel as PageChannel] : c.channel === "telegram" ? "Telegram customer" : c.contact || "Visitor");
 
 type PageChannel = "messenger" | "instagram" | "facebook_comment" | "instagram_comment";
 const PAGE_STRANGER: Record<PageChannel, string> = {
@@ -116,3 +116,6 @@ export const isCommentChannel = (channel?: string) => channel === "facebook_comm
 export const isPageChannel = (channel?: string) => isMetaChannel(channel) || isCommentChannel(channel);
 
 export const isMetaChannel = (channel?: string) => channel === "messenger" || channel === "instagram";
+
+/** Channels where `contact` is the network's id for the person (a Facebook Page's, Telegram's), not a phone number. */
+export const isIdChannel = (channel?: string) => isPageChannel(channel) || channel === "telegram";

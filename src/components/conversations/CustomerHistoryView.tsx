@@ -17,13 +17,14 @@ import type { CustomerHistory, HistoryEventType } from "@/types/conversations";
 import type { Lead } from "@/types/records";
 import { CustomerHeader } from "./CustomerHeader";
 import { CustomerTimeline } from "./CustomerTimeline";
+import { CustomerTags } from "@/components/tags/CustomerTags";
 import { ReachActions } from "./reach/ReachActions";
 
 /** The editor works on the customers table's shape. */
 const asLead = ({ customer: c }: CustomerHistory): Lead => ({
   id: c.id, name: c.name, email: c.email, phone: c.phone, website: c.website, city: c.city, country: c.country,
   location: [c.city, c.country].filter(Boolean).join(", "), status: c.status, score: c.score ? Number(c.score) : null,
-  listId: c.listId, createdAt: c.createdAt || null,
+  listId: c.listId, tags: [], createdAt: c.createdAt || null,
 });
 
 const statsOf = ({ summary: s }: CustomerHistory): Stat[] => [
@@ -94,6 +95,11 @@ export function CustomerHistoryView({ leadId }: { leadId: string }) {
           )}
         </section>
         <aside className="grid gap-4 lg:sticky lg:top-6">
+          <section className="grid gap-2.5 rounded-[14px] border border-line bg-surface p-4">
+            <h2 className="text-sm font-semibold text-ink">Tags</h2>
+            <CustomerTags key={h.customer.id} leadId={h.customer.id} initial={h.tags} />
+            <p className="text-[11px] text-muted">Send a broadcast to everyone with a tag from Records › Campaigns › Broadcasts.</p>
+          </section>
           <section className="grid gap-3 rounded-[14px] border border-line bg-surface p-4">
             <h2 className="text-sm font-semibold text-ink">Get in touch with {h.customer.name.split(" ")[0] || "them"}</h2>
             <ReachActions

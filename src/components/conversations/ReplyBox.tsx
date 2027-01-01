@@ -19,6 +19,7 @@ const HINT: Record<ChatChannel, string> = {
   whatsapp: "Sent on WhatsApp from the agent's number. More than 24 hours after their last message, WhatsApp won't deliver a free reply.",
   messenger: "Sent from your Facebook Page. Messenger takes a person's reply up to 7 days after their last message.",
   instagram: "Sent from your Instagram account. Instagram takes a person's reply up to 7 days after their last message.",
+  telegram: "Sent from your Telegram bot.",
   facebook_comment: "Posted under their comment by your Page, for everyone to read.",
   instagram_comment: "Posted under their comment by your Instagram account, for everyone to read.",
 };

@@ -10,6 +10,7 @@ const TINT: Record<InboxChannel, string> = {
   whatsapp: "bg-good text-on-brand",
   messenger: "bg-paper",
   instagram: "bg-paper",
+  telegram: "bg-paper",
   facebook_comment: "bg-paper",
   instagram_comment: "bg-paper",
   call: "bg-warn text-on-brand",

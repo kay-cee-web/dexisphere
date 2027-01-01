@@ -42,6 +42,7 @@ export function normalizeLead(row: Row): Lead {
     status: toText(row.lead_status) || toText(row.status),
     score: toMaybeNumber(row.score),
     listId: toText(row.list_id),
+    tags: (Array.isArray(row.tags) ? row.tags : []).map((t: Record<string, unknown>) => ({ id: toText(t.id), name: toText(t.name), color: toText(t.color) || "slate" })),
     createdAt: textOrNull(row.created_at),
   };
 }

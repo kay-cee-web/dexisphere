@@ -33,10 +33,12 @@ export function CustomersView() {
             { value: "forms", label: "From forms" },
           ]}
         />
-        <Link href={FORMS_HREF} className={buttonStyles({ variant: "secondary", size: "sm" })}>
-          <ClipboardList className="size-3.5" aria-hidden />
-          Forms
-        </Link>
+        <div className="flex gap-2">
+          <Link href={FORMS_HREF} className={buttonStyles({ variant: "secondary", size: "sm" })}>
+            <ClipboardList className="size-3.5" aria-hidden />
+            Forms
+          </Link>
+        </div>
       </div>
       {view === "forms" ? <FromFormsView /> : <LeadsView />}
     </div>

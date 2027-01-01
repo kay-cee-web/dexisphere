@@ -1,6 +1,7 @@
 "use client";
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { BroadcastsView } from "@/components/broadcasts/BroadcastsView";
 import { NewslettersView } from "@/components/newsletters/NewslettersView";
 import { OneSendsView } from "@/components/newsletters/OneSendsView";
 import { SequencesView } from "@/components/sequences/SequencesView";
@@ -10,6 +11,7 @@ import { SmsCampaignsView } from "./SmsCampaignsView";
 import { WhatsAppCampaignsView } from "./WhatsAppCampaignsView";
 
 const TABS = [
+  { value: "broadcasts", label: "Broadcasts" },
   { value: "email", label: "Email campaigns" },
   { value: "sequences", label: "Sequences" },
   { value: "newsletters", label: "Newsletters" },
@@ -44,6 +46,7 @@ export function CampaignsView() {
           options={TABS.map((option) => ({ value: option.value, label: option.label }))}
         />
       </div>
+      {tab === "broadcasts" && <BroadcastsView />}
       {tab === "sequences" && <SequencesView />}
       {tab === "newsletters" && <NewslettersView />}
       {tab === "one-sends" && <OneSendsView />}

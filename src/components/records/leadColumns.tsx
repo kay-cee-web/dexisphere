@@ -4,12 +4,12 @@ import { CreatedCell, StackCell, StatusCell, TextCell } from "./cells";
 
 /** Customer table columns, shared by one list's customers and the all-customers view. */
 export const LEAD_COLUMNS: Column<Lead>[] = [
-  { key: "name", header: "Customer", cell: (lead) => <StackCell primary={lead.name} secondary={lead.website} /> },
+  { key: "name", header: "Customer", cell: (lead) => <span className="block min-w-36"><StackCell primary={lead.name} secondary={lead.website} /></span> },
   { key: "email", header: "Email", cell: (lead) => <TextCell value={lead.email} /> },
-  { key: "phone", header: "Phone", wide: true, cell: (lead) => <TextCell value={lead.phone} muted /> },
+  { key: "phone", header: "Phone", wide: true, cell: (lead) => <span className="whitespace-nowrap"><TextCell value={lead.phone} muted /></span> },
   { key: "status", header: "Status", cell: (lead) => <StatusCell status={lead.status} /> },
   { key: "score", header: "Score", numeric: true, wide: true, cell: (lead) => <TextCell value={lead.score} /> },
-  { key: "location", header: "Location", wide: true, cell: (lead) => <TextCell value={lead.location} muted /> },
+  { key: "location", header: "Location", wide: true, cell: (lead) => <span className="block min-w-44"><TextCell value={lead.location} muted /></span> },
   { key: "created", header: "Added", cell: (lead) => <CreatedCell value={lead.createdAt} /> },
 ];
 

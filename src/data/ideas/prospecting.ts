@@ -3,15 +3,15 @@ import type { Idea } from "@/types/idea";
 export const PROSPECTING: Idea[] = [
   {
     title: "Weekly prospect run",
-    outcomes: ["A fresh list every Monday", "Businesses scored for fit", "Best matches filed first"],
+    outcomes: ["A fresh tag every Monday", "Businesses scored for fit", "Best matches filed first"],
     platforms: ["google_maps"],
-    description: "Every Monday, search my niche and area, score the businesses I could sell to, and file the best of them into a fresh list.",
+    description: "Every Monday, search my niche and area, score the businesses I could sell to, and file the best of them under a fresh tag.",
   },
   {
     title: "Contactable prospects only",
-    outcomes: ["No dead-end businesses", "Every row reachable", "Cleaner lists after each search"],
+    outcomes: ["No dead-end businesses", "Every row reachable", "Cleaner tags after each search"],
     platforms: ["google_maps"],
-    description: "When a search finishes, drop the businesses with no phone, no email and no website so my list is only people I can actually contact.",
+    description: "When a search finishes, drop the businesses with no phone, no email and no website so my tagged customers are only people I can actually contact.",
   },
   {
     title: "Decision-maker lookup",
@@ -34,34 +34,34 @@ export const PROSPECTING: Idea[] = [
   },
   {
     title: "Competitor audience watch",
-    outcomes: ["Rivals' audience surfaced", "Niche matches kept", "A watch list that grows weekly"],
+    outcomes: ["Rivals' audience surfaced", "Niche matches kept", "A watch tag that grows weekly"],
     platforms: ["facebook"],
-    description: "Every week, pull the businesses engaging with my competitors and add the ones that match my niche to a watch list.",
+    description: "Every week, pull the businesses engaging with my competitors and add the ones that match my niche under a watch tag.",
   },
   {
     title: "Duplicate merge on import",
     outcomes: ["No duplicate records", "Imports merged cleanly", "One record per customer"],
     platforms: [],
-    description: "Before anything is imported, check it against my existing lists and merge it into the record I already have.",
+    description: "Before anything is imported, check it against my existing customers and merge it into the record I already have.",
   },
   {
-    title: "Stale list refresh",
-    outcomes: ["Closed businesses dropped", "Changed details updated", "Old lists usable again"],
+    title: "Stale tag refresh",
+    outcomes: ["Closed businesses dropped", "Changed details updated", "Old tags usable again"],
     platforms: ["google_maps", "google_business"],
-    description: "Every quarter, re-check an old list, drop the businesses that closed, and update the ones whose details changed.",
+    description: "Every quarter, re-check an old tag, drop the businesses that closed, and update the ones whose details changed.",
   },
   {
-    title: "Segment a list",
-    outcomes: ["List built from a description", "Pulled from your records", "Headcount reported back"],
+    title: "Tag a segment",
+    outcomes: ["Tag built from a description", "Pulled from your records", "Headcount reported back"],
     ready: true,
     platforms: [],
-    description: "When I describe the people I want, build the list from my records and tell me how many made it in.",
+    description: "When I describe the people I want, tag them from my records and tell me how many made it in.",
   },
   {
     title: "Customer scoring by intent",
-    outcomes: ["Every customer scored", "Hottest leads in one list", "Follow-up where it counts"],
+    outcomes: ["Every customer scored", "Hottest customers under one tag", "Follow-up where it counts"],
     platforms: [],
-    description: "Score every customer on what they've opened and clicked, and move the hottest ones into their own list.",
+    description: "Score every customer on what they've opened and clicked, and move the hottest ones under their own tag.",
   },
   {
     title: "Monthly contact cleanup",
@@ -71,18 +71,18 @@ export const PROSPECTING: Idea[] = [
   },
   // List health and what each list is worth.
   {
-    title: "Monthly list health report",
-    outcomes: ["Every list verified", "Valid, risky and dead shown", "Worst list flagged first"],
+    title: "Monthly tag health report",
+    outcomes: ["Every tag verified", "Valid, risky and dead shown", "Worst tag flagged first"],
     ready: true,
     platforms: ["email"],
-    description: "Every month, verify each list and tell me what share is valid, risky or dead, worst list first.",
+    description: "Every month, verify each tag and tell me what share is valid, risky or dead, worst tag first.",
   },
   {
-    title: "List quality scoreboard",
-    outcomes: ["Lists ranked by results", "Opens, replies and deals", "Size stops fooling you"],
+    title: "Tag quality scoreboard",
+    outcomes: ["Tags ranked by results", "Opens, replies and deals", "Size stops fooling you"],
     ready: true,
     platforms: [],
-    description: "Rank my lists by how they actually perform — opens, replies and deals — not by how big they are.",
+    description: "Rank my tags by how they actually perform — opens, replies and deals — not by how big they are.",
   },
   {
     title: "Inactive address retirement",
@@ -92,9 +92,9 @@ export const PROSPECTING: Idea[] = [
   },
   {
     title: "Cost per customer tracking",
-    outcomes: ["Cost per customer by list", "Cost per closed deal", "Lists ranked weekly"],
+    outcomes: ["Cost per customer by tag", "Cost per closed deal", "Tags ranked weekly"],
     platforms: [],
-    description: "Every week, work out what each list cost me per customer and per closed deal, and rank them.",
+    description: "Every week, work out what each tag cost me per customer and per closed deal, and rank them.",
   },
   {
     title: "Customers into Airtable",

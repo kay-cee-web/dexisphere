@@ -24,17 +24,17 @@ export const FEATURED_SKILLS: Skill[] = [
   {
     slug: "lead-sweep", name: "Customer Sweep", category: "Find prospects", surface: "Customer sourcing",
     platforms: ["google_maps"],
-    description: "Your standing search. Sweeps a niche and an area, scores every business on how reachable and ready to buy it looks, drops dead listings, and hands back a list you can send to.",
+    description: "Your standing search. Sweeps a niche and an area, scores every business on how reachable and ready to buy it looks, drops dead listings, and hands back a tag you can send to.",
   },
   {
     slug: "follow-up-run", name: "Follow-Up Run", category: "Run outreach", surface: "Message sending",
     platforms: ["email", "whatsapp", "sms"],
-    description: "Turns one list into a whole sequence: the first message and two follow-ups, each on the channel that contact actually has, pulling anyone who replies out of the run.",
+    description: "Turns one tag into a whole sequence: the first message and two follow-ups, each on the channel that contact actually has, pulling anyone who replies out of the run.",
   },
   {
     slug: "inbox-check", name: "Inbox Check", category: "Protect deliverability", surface: "Message sending",
     platforms: ["email"],
-    description: "Runs before anything sends. Verifies the list, holds back invalid and risky addresses, re-checks SPF, DKIM and DMARC, and tells you what to fix first.",
+    description: "Runs before anything sends. Verifies the tag, holds back invalid and risky addresses, re-checks SPF, DKIM and DMARC, and tells you what to fix first.",
   },
 ];
 

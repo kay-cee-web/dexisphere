@@ -19,14 +19,14 @@ import { CustomerPicker } from "./CustomerPicker";
 
 type Mode = "list" | "customers" | "paste";
 const MODES: { value: Mode; label: string }[] = [
-  { value: "list", label: "A list" },
+  { value: "list", label: "A tag" },
   { value: "customers", label: "Customers" },
   { value: "paste", label: "Paste" },
 ];
 
 type AddPeopleModalProps = { sequenceId: string; onClose: () => void; onAdded: () => void };
 
-/** Put people on the sequence: a whole list, picked customers, or pasted addresses. */
+/** Put people on the sequence: everyone with a tag, picked customers, or pasted addresses. */
 export function AddPeopleModal({ sequenceId, onClose, onAdded }: AddPeopleModalProps) {
   const [mode, setMode] = useState<Mode>("list");
   const [listId, setListId] = useState("");
@@ -80,9 +80,9 @@ export function AddPeopleModal({ sequenceId, onClose, onAdded }: AddPeopleModalP
         {problem && <Alert>{problem}</Alert>}
         <SegmentedControl label="Add from" value={mode} options={MODES} onChange={setMode} className="w-fit" />
         {mode === "list" && (
-          <Field id="enroll-list" label="List" error={lists.error ?? undefined}>
+          <Field id="enroll-list" label="Everyone tagged" error={lists.error ?? undefined}>
             <Select id="enroll-list" value={listId} disabled={!lists.data} onChange={(e) => setListId(e.target.value)}>
-              <option value="">{lists.data ? "Pick a list" : "Loading…"}</option>
+              <option value="">{lists.data ? "Pick a tag" : "Loading…"}</option>
               {lists.data?.map((list) => (
                 <option key={list.id} value={list.id}>{list.name} ({list.contactsCount.toLocaleString()})</option>
               ))}

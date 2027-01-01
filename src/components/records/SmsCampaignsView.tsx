@@ -41,7 +41,7 @@ export function SmsCampaignsView({ switcher }: { switcher: ReactNode }) {
       empty={{
         icon: <MessageSquareText />,
         title: "No SMS campaigns yet",
-        description: "Ask an agent to text a list. Open a campaign to see each message's delivery.",
+        description: "Ask an agent to text everyone with a tag. Open a campaign to see each message's delivery.",
       }}
     />
   );

@@ -16,10 +16,10 @@ export const OUTREACH: Idea[] = [
   },
   {
     title: "Campaign launch",
-    outcomes: ["Campaign built from your list", "Queued through your mailbox", "Tracking switched on"],
+    outcomes: ["Campaign built from a tag", "Queued through your mailbox", "Tracking switched on"],
     ready: true,
     platforms: ["email"],
-    description: "When I pick a list, build the campaign from it and queue it through my connected mailbox with tracking on.",
+    description: "When I pick a tag, build the campaign from it and queue it through my connected mailbox with tracking on.",
   },
   {
     title: "WhatsApp window outreach",
@@ -36,17 +36,17 @@ export const OUTREACH: Idea[] = [
     description: "Three days after a campaign, follow up with everyone who didn't answer, on the channel they're most likely to read.",
   },
   {
-    title: "Cold list warm-up",
+    title: "Cold tag warm-up",
     outcomes: ["Intro sequence first", "Non-openers held back", "Offers reach warm inboxes"],
     ready: true,
     platforms: ["email"],
-    description: "Before a new list gets an offer, send a short intro sequence and hold back anyone who never opens it.",
+    description: "Before a new tag gets an offer, send a short intro sequence and hold back anyone who never opens it.",
   },
   {
     title: "Same-day first contact",
     outcomes: ["First message the same day", "No waiting for a campaign", "Prospects reached while fresh"],
     platforms: ["whatsapp", "sms"],
-    description: "When a prospect is added to a list, send the first message that same day instead of waiting for the next campaign.",
+    description: "When a prospect gets a tag, send the first message that same day instead of waiting for the next campaign.",
   },
   {
     title: "Channel per prospect",
@@ -62,9 +62,9 @@ export const OUTREACH: Idea[] = [
   },
   {
     title: "Best-hour send times",
-    outcomes: ["Sends at each list's best hour", "Per time zone", "More opens from the same list"],
+    outcomes: ["Sends at each tag's best hour", "Per time zone", "More opens from the same tag"],
     platforms: ["email", "sms"],
-    description: "Schedule each send for the hour that list has historically opened most, per time zone.",
+    description: "Schedule each send for the hour that tag has historically opened most, per time zone.",
   },
   {
     title: "Inbound reply triage",
@@ -86,25 +86,25 @@ export const OUTREACH: Idea[] = [
   },
   // Keeping sends out of spam: the checks that used to be Deliverability.
   {
-    title: "Pre-send list verification",
-    outcomes: ["List verified before sending", "Risky addresses held back", "Fewer bounces"],
+    title: "Pre-send tag verification",
+    outcomes: ["Tag verified before sending", "Risky addresses held back", "Fewer bounces"],
     ready: true,
     platforms: ["email"],
-    description: "Before a campaign goes out, verify the list and hold back every invalid, risky or catch-all address.",
+    description: "Before a campaign goes out, verify the tag and hold back every invalid, risky or catch-all address.",
   },
   {
     title: "Pre-flight check",
-    outcomes: ["List, domain and copy checked", "Send held on a failure", "Nothing goes out broken"],
+    outcomes: ["Tag, domain and copy checked", "Send held on a failure", "Nothing goes out broken"],
     ready: true,
     platforms: ["email"],
-    description: "Before anything goes out, check the list, the domain records and the copy, and hold the send if any of the three fails.",
+    description: "Before anything goes out, check the tag, the domain records and the copy, and hold the send if any of the three fails.",
   },
   {
     title: "Bounce clean-up",
     outcomes: ["Bounces removed after each send", "A cleaner next campaign", "Reputation protected"],
     ready: true,
     platforms: ["email"],
-    description: "After every campaign, pull the addresses that bounced out of the list so the next send isn't dragged down.",
+    description: "After every campaign, pull the addresses that bounced out of the tag so the next send isn't dragged down.",
   },
   {
     title: "Sending domain watch",
@@ -140,9 +140,9 @@ export const OUTREACH: Idea[] = [
   },
   {
     title: "Send-time report",
-    outcomes: ["Best day and hour per list", "Built from your own sends", "Next schedule set by it"],
+    outcomes: ["Best day and hour per tag", "Built from your own sends", "Next schedule set by it"],
     ready: true,
     platforms: ["email"],
-    description: "Tell me which day and hour my sends do best, per list, and use it for the next schedule.",
+    description: "Tell me which day and hour my sends do best, per tag, and use it for the next schedule.",
   },
 ];

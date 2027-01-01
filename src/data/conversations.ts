@@ -1,4 +1,4 @@
-import { AtSign, Calendar, Camera, CreditCard, FileText, Globe, Mail, MessageCircle, MessageCircleMore, MessageSquareQuote, MessageSquareText, Phone, Repeat, StickyNote, type LucideIcon } from "lucide-react";
+import { AtSign, Calendar, Camera, Send, CreditCard, FileText, Globe, Mail, MessageCircle, MessageCircleMore, MessageSquareQuote, MessageSquareText, Phone, Repeat, StickyNote, type LucideIcon } from "lucide-react";
 import type { HistoryEventType, InboxChannel, InboxCounts, InboxTab, ReachKind } from "@/types/conversations";
 
 /** Records › Inbox: website chat, texts, WhatsApp and calls in one list. */
@@ -27,6 +27,7 @@ export const CHANNEL_LOOK: Record<InboxChannel, { label: string; short: string; 
   whatsapp: { label: "WhatsApp", short: "WhatsApp", icon: MessageCircle },
   messenger: { label: "Messenger", short: "Messenger", icon: MessageCircleMore, logo: "messenger" },
   instagram: { label: "Instagram", short: "Instagram", icon: Camera, logo: "instagram_dm" },
+  telegram: { label: "Telegram", short: "Telegram", icon: Send, logo: "telegram" },
   facebook_comment: { label: "Facebook comment", short: "Comment", icon: MessageSquareQuote, logo: "facebook" },
   instagram_comment: { label: "Instagram comment", short: "Comment", icon: MessageSquareQuote, logo: "instagram_dm" },
   call: { label: "Phone call", short: "Call", icon: Phone },
@@ -44,6 +45,7 @@ export const INBOX_TABS: { value: InboxTab; label: string; count?: Exclude<keyof
   { value: "whatsapp", label: "WhatsApp", count: "whatsapp" },
   { value: "messenger", label: "Messenger", count: "messenger" },
   { value: "instagram", label: "Instagram", count: "instagram" },
+  { value: "telegram", label: "Telegram", count: "telegram" },
   { value: "comments", label: "Comments", count: "comments" },
   { value: "call", label: "Calls", count: "call" },
 ];

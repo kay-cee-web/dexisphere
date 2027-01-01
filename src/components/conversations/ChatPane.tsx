@@ -13,7 +13,7 @@ import { ChatTranscript } from "@/components/websiteChat/ChatTranscript";
 import { CHANNEL_LOOK, customerHref } from "@/data/conversations";
 import { STATUS_LOOK } from "@/data/websiteChat";
 import { useChatThread } from "@/hooks/useChatThread";
-import { isCommentChannel, isMetaChannel, isPageChannel, visitorOf } from "@/lib/websiteChat/normalize";
+import { isCommentChannel, isIdChannel, isMetaChannel, visitorOf } from "@/lib/websiteChat/normalize";
 import { ChannelAvatar } from "./ChannelAvatar";
 import { CommentPost } from "./CommentPost";
 import { PaneSkeleton } from "./PaneSkeleton";
@@ -48,7 +48,7 @@ export function ChatPane({ chatId, onChanged, onClosed, onOpen, back }: Props) {
   const meta = isMetaChannel(chat.channel) ? (chat.channel as "messenger" | "instagram") : undefined;
   const comment = isCommentChannel(chat.channel);
   // Through a Facebook Page the contact is Meta's id for them: only a phone they gave can be called or texted.
-  const phone = isPageChannel(chat.channel) ? chat.visitorPhone : chat.contact;
+  const phone = isIdChannel(chat.channel) ? chat.visitorPhone : chat.contact;
   const igName = chat.page?.instagram ? `@${chat.page.instagram}` : "";
   const to = comment && chat.page
     ? ` on ${chat.channel === "instagram_comment" ? igName || "your Instagram" : chat.page.name}`

@@ -18,7 +18,7 @@ type FormBasicsFieldsProps = {
   set: <K extends keyof CaptureFormValues>(key: K, value: CaptureFormValues[K]) => void;
 };
 
-/** Name, kind, the list customers land on, and who counts as a good one. */
+/** Name, kind, the tag customers get (its twin list), and who counts as a good one. */
 export function FormBasicsFields({ values, errors, kinds, lists, editing, set }: FormBasicsFieldsProps) {
   return (
     <>
@@ -41,9 +41,9 @@ export function FormBasicsFields({ values, errors, kinds, lists, editing, set }:
           </Select>
         </Field>
       </div>
-      <Field id="form-list" label="List" error={errors.list_id}>
+      <Field id="form-list" label="Tag new customers" hint="Everyone who fills in the form gets this tag." error={errors.list_id}>
         <Select id="form-list" value={values.listId} disabled={!lists} onChange={(e) => set("listId", e.target.value)}>
-          {(!editing || !values.listId) && <option value="">{lists ? "Make a new list" : "Loading…"}</option>}
+          {(!editing || !values.listId) && <option value="">{lists ? "Make a new tag" : "Loading…"}</option>}
           {lists?.map((list) => (
             <option key={list.id} value={list.id}>
               {list.name}

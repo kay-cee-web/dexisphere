@@ -67,9 +67,9 @@ export function NewsletterModal({ newsletter, onClose, onSaved }: NewsletterModa
             placeholder="Weekly tips for small clinics on getting more bookings. Warm, practical, no jargon." />
         </Field>
         <SenderPicker id="newsletter-sender" value={sender} senders={senders.data} onChange={setPicked} />
-        <Field id="newsletter-list" label="Subscribers" error={errors.list_id}>
+        <Field id="newsletter-list" label="Subscribers" hint="Everyone with this tag gets it; people who sign up get the tag." error={errors.list_id}>
           <Select id="newsletter-list" value={listId} disabled={!lists.data} onChange={(e) => setListId(e.target.value)}>
-            {(!newsletter || !listId) && <option value="">{lists.data ? "Start a new list" : "Loading…"}</option>}
+            {(!newsletter || !listId) && <option value="">{lists.data ? "Start a new tag" : "Loading…"}</option>}
             {lists.data?.map((list) => <option key={list.id} value={list.id}>{list.name}</option>)}
           </Select>
         </Field>

@@ -1,7 +1,7 @@
 import { RouteTabs, type RouteTab } from "@/components/ui/RouteTabs";
 
 const TABS: RouteTab[] = [
-  { href: "/records/lists", label: "Lists", matchPrefix: true },
+  { href: "/records/lists", label: "Tags", matchPrefix: true },
   { href: "/records/customers", label: "Customers", matchPrefix: true },
   { href: "/records/inbox", label: "Inbox", matchPrefix: true },
   { href: "/records/calls", label: "Calls" },
