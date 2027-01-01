@@ -34,10 +34,12 @@ export type ChatRole = "visitor" | "agent" | "owner";
 /** Texts and WhatsApp only: Twilio's word on a reply. */
 export type DeliveryStatus = "" | "sent" | "delivered" | "read" | "failed";
 
-export type ChatMessage = { id: string; role: ChatRole; text: string; at: string; status: DeliveryStatus; error: string };
+/** `visibility` on comments: under the comment for everyone, or a private message about it. */
+export type ChatMessage = { id: string; role: ChatRole; text: string; at: string; status: DeliveryStatus; error: string; visibility?: "public" | "private" | "" };
 
 /** web = the website chat; sms and whatsapp = the agent's phone line, one thread per customer number; messenger and instagram = a Facebook Page. */
-export type ChatChannel = "web" | "sms" | "whatsapp" | "messenger" | "instagram";
+/** facebook_comment and instagram_comment: a comment on one of the Page's posts, one conversation per top-level comment. */
+export type ChatChannel = "web" | "sms" | "whatsapp" | "messenger" | "instagram" | "facebook_comment" | "instagram_comment";
 
 /** One customer conversation (`/widget-chats`): a website chat, or a text or WhatsApp thread. */
 export type VisitorChat = {
@@ -51,6 +53,9 @@ export type VisitorChat = {
   lineNumber: string;
   /** Messenger and Instagram: the Facebook Page (and its Instagram account) it came to. `contact` is then Meta's id for them, never shown. */
   page: { name: string; instagram: string } | null;
+  /** Comments: the post it is on (link and opening words), and whether its one private message has gone. */
+  post: { url: string; text: string } | null;
+  privateSent: boolean;
   status: ChatStatus;
   visitorName: string;
   visitorEmail: string;

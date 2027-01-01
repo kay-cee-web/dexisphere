@@ -1,5 +1,5 @@
-import { AtSign, Calendar, Camera, CreditCard, FileText, Globe, Mail, MessageCircle, MessageCircleMore, MessageSquareText, Phone, Repeat, StickyNote, type LucideIcon } from "lucide-react";
-import type { HistoryEventType, InboxChannel, InboxTab, ReachKind } from "@/types/conversations";
+import { AtSign, Calendar, Camera, CreditCard, FileText, Globe, Mail, MessageCircle, MessageCircleMore, MessageSquareQuote, MessageSquareText, Phone, Repeat, StickyNote, type LucideIcon } from "lucide-react";
+import type { HistoryEventType, InboxChannel, InboxCounts, InboxTab, ReachKind } from "@/types/conversations";
 
 /** Records › Inbox: website chat, texts, WhatsApp and calls in one list. */
 export const INBOX_HREF = "/records/inbox";
@@ -26,11 +26,13 @@ export const CHANNEL_LOOK: Record<InboxChannel, { label: string; short: string; 
   whatsapp: { label: "WhatsApp", short: "WhatsApp", icon: MessageCircle },
   messenger: { label: "Messenger", short: "Messenger", icon: MessageCircleMore, logo: "messenger" },
   instagram: { label: "Instagram", short: "Instagram", icon: Camera, logo: "instagram_dm" },
+  facebook_comment: { label: "Facebook comment", short: "Comment", icon: MessageSquareQuote, logo: "facebook" },
+  instagram_comment: { label: "Instagram comment", short: "Comment", icon: MessageSquareQuote, logo: "instagram_dm" },
   call: { label: "Phone call", short: "Call", icon: Phone },
   email: { label: "Email", short: "Email", icon: AtSign },
 };
 
-export const INBOX_TABS: { value: InboxTab; label: string; count?: "waiting" | InboxChannel }[] = [
+export const INBOX_TABS: { value: InboxTab; label: string; count?: Exclude<keyof InboxCounts, "missed"> }[] = [
   { value: "", label: "All" },
   { value: "waiting", label: "Waiting", count: "waiting" },
   { value: "email", label: "Email", count: "email" },
@@ -39,6 +41,7 @@ export const INBOX_TABS: { value: InboxTab; label: string; count?: "waiting" | I
   { value: "whatsapp", label: "WhatsApp", count: "whatsapp" },
   { value: "messenger", label: "Messenger", count: "messenger" },
   { value: "instagram", label: "Instagram", count: "instagram" },
+  { value: "comments", label: "Comments", count: "comments" },
   { value: "call", label: "Calls", count: "call" },
 ];
 

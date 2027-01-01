@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { AlertCircle, Check, CheckCheck } from "lucide-react";
+import { AlertCircle, Check, CheckCheck, Lock, MessageSquareQuote } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { formatDateTime } from "@/lib/format";
 import type { ChatChannel, ChatMessage } from "@/types/websiteChat";
@@ -28,6 +28,17 @@ function Delivery({ m }: { m: ChatMessage }) {
   );
 }
 
+/** Comments: where a reply went. */
+function Visibility({ v }: { v: "public" | "private" }) {
+  const Icon = v === "private" ? Lock : MessageSquareQuote;
+  return (
+    <span className="ml-1.5 inline-flex items-center gap-1 rounded-full bg-raised px-1.5 py-px align-middle text-[10px] font-medium text-muted ring-1 ring-inset ring-line">
+      <Icon className="size-2.5" aria-hidden />
+      {v === "private" ? "Private message" : "Under the comment"}
+    </span>
+  );
+}
+
 type Props = { messages: ChatMessage[]; agentName: string; channel?: ChatChannel; customer?: string; className?: string };
 
 /** The conversation as the owner reads it: the customer on the left, the agent and the owner on the right. */
@@ -49,6 +60,7 @@ export function ChatTranscript({ messages, agentName, channel = "web", customer,
             <span className={cn("text-[11px] text-muted", !theirs && "text-right")}>
               {theirs ? them : m.role === "agent" ? agentName || WHO.agent : WHO.owner}
               {m.at && ` · ${formatDateTime(m.at)}`}
+              {m.visibility && !theirs && <Visibility v={m.visibility} />}
             </span>
             <p
               className={cn(

@@ -15,7 +15,7 @@ import { iso, listOf, rowOf } from "./rows";
 import { toEmailRow } from "./email";
 
 const EVENT_TYPES: HistoryEventType[] = ["conversation", "call", "appointment", "email", "payment", "form", "sequence", "note"];
-const CHANNELS = ["web", "sms", "whatsapp", "messenger", "instagram"] as const;
+const CHANNELS = ["web", "sms", "whatsapp", "messenger", "instagram", "facebook_comment", "instagram_comment"] as const;
 
 /** One row of `/conversations`: a chat carries `channel` web|sms|whatsapp|messenger|instagram, a call `kind: "call"`. */
 export function toInboxItem(raw: unknown): InboxItem | null {
@@ -43,6 +43,7 @@ export function toCounts(raw: unknown): InboxCounts {
     whatsapp: toNumber(r.whatsapp),
     messenger: toNumber(r.messenger),
     instagram: toNumber(r.instagram),
+    comments: toNumber(r.comments),
     call: toNumber(r.call),
     email: toNumber(r.email),
     missed: toNumber(r.missed),

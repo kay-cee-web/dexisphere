@@ -11,8 +11,9 @@ import { ChatTranscript } from "@/components/websiteChat/ChatTranscript";
 import { CHANNEL_LOOK, customerHref } from "@/data/conversations";
 import { STATUS_LOOK } from "@/data/websiteChat";
 import { useChatThread } from "@/hooks/useChatThread";
-import { isMetaChannel, visitorOf } from "@/lib/websiteChat/normalize";
+import { isCommentChannel, isMetaChannel, isPageChannel, visitorOf } from "@/lib/websiteChat/normalize";
 import { ChannelAvatar } from "./ChannelAvatar";
+import { CommentPost } from "./CommentPost";
 import { PaneSkeleton } from "./PaneSkeleton";
 import { ReachActions } from "./reach/ReachActions";
 import { ReachModal } from "./reach/ReachModal";
@@ -41,9 +42,13 @@ export function ChatPane({ chatId, onChanged, onClosed, onOpen, back }: Props) {
   const status = STATUS_LOOK[chat.status];
   const name = visitorOf(chat);
   const meta = isMetaChannel(chat.channel) ? (chat.channel as "messenger" | "instagram") : undefined;
-  // On Messenger and Instagram the contact is Meta's id for them: only a phone they gave can be called or texted.
-  const phone = meta ? chat.visitorPhone : chat.contact;
-  const to = meta && chat.page ? (meta === "instagram" && chat.page.instagram ? ` to @${chat.page.instagram}` : ` to ${chat.page.name}`) : chat.lineNumber ? ` to ${chat.lineNumber}` : "";
+  const comment = isCommentChannel(chat.channel);
+  // Through a Facebook Page the contact is Meta's id for them: only a phone they gave can be called or texted.
+  const phone = isPageChannel(chat.channel) ? chat.visitorPhone : chat.contact;
+  const igName = chat.page?.instagram ? `@${chat.page.instagram}` : "";
+  const to = comment && chat.page
+    ? ` on ${chat.channel === "instagram_comment" ? igName || "your Instagram" : chat.page.name}`
+    : meta && chat.page ? (meta === "instagram" && igName ? ` to ${igName}` : ` to ${chat.page.name}`) : chat.lineNumber ? ` to ${chat.lineNumber}` : "";
   // The server answers no window once it has shut (24 hours on WhatsApp, 7 days for a person on Messenger and Instagram).
   const windowShut = (meta || chat.channel === "whatsapp") && Boolean(thread.data) && !thread.data?.windowUntil;
   const contact = { name: chat.visitorName || "", phone: phone || "", email: chat.visitorEmail || "", leadId: chat.leadId || "" };
@@ -82,6 +87,8 @@ export function ChatPane({ chatId, onChanged, onClosed, onOpen, back }: Props) {
         </div>
       </header>
 
+      {comment && <CommentPost chat={chat} />}
+
       {chat.handoffReason && chat.status !== "open" && (
         <p className="mx-5 mt-4 rounded-xl bg-warn-soft px-3.5 py-2.5 text-sm text-ink">{chat.handoffReason}</p>
       )}
@@ -96,7 +103,7 @@ export function ChatPane({ chatId, onChanged, onClosed, onOpen, back }: Props) {
 
       <div className="grid gap-3 border-t border-line p-5">
         {windowShut && <WindowClosed name={chat.visitorName || name} meta={meta} onTemplate={meta ? undefined : () => setTemplate(true)} />}
-        <ReplyBox channel={chat.channel} name={name} sending={sending} onSend={reply} />
+        <ReplyBox channel={chat.channel} name={name} sending={sending} privateSent={chat.privateSent} onSend={reply} />
         <div className="flex flex-wrap items-center gap-1">
           {(chat.status === "waiting" || chat.status === "human") && (
             <Button type="button" variant="ghost" size="sm" iconRight={<Bot className="size-3.5" />} onClick={() => void act("resume")}>

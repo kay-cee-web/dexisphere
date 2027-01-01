@@ -4,8 +4,9 @@ import type { WhatsappTemplate } from "@/types/whatsapp";
 import type { VisitorChat } from "@/types/websiteChat";
 
 /** web = the website chat; sms and whatsapp = an agent's phone line; messenger and instagram = a Facebook Page; call = a phone call; email = a sorted email. */
-export type InboxChannel = "web" | "sms" | "whatsapp" | "messenger" | "instagram" | "call" | "email";
-export type InboxTab = "" | "waiting" | InboxChannel;
+export type InboxChannel = "web" | "sms" | "whatsapp" | "messenger" | "instagram" | "facebook_comment" | "instagram_comment" | "call" | "email";
+/** `comments` lists Facebook and Instagram comments together. */
+export type InboxTab = "" | "waiting" | "comments" | InboxChannel;
 
 /** One row of `GET /conversations`: a conversation or a call, newest first. */
 export type InboxItem =
@@ -65,7 +66,7 @@ export type EmailThread = {
   contact: ReachContact;
 };
 
-export type InboxCounts = { waiting: number; web: number; sms: number; whatsapp: number; messenger: number; instagram: number; call: number; email: number; missed: number };
+export type InboxCounts = { waiting: number; web: number; sms: number; whatsapp: number; messenger: number; instagram: number; comments: number; call: number; email: number; missed: number };
 
 export type InboxPage = { items: InboxItem[]; nextBefore: string | null; counts: InboxCounts };
 

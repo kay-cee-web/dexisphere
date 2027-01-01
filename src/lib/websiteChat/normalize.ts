@@ -10,7 +10,7 @@ const hex = (v: unknown) => (/^#[0-9a-f]{6}$/i.test(toText(v)) ? toText(v) : DEF
 const ASK: AskEmail[] = ["none", "optional", "required"];
 const STATUSES: ChatStatus[] = ["open", "waiting", "human", "closed"];
 const ROLES: ChatRole[] = ["visitor", "agent", "owner"];
-const CHANNELS: ChatChannel[] = ["web", "sms", "whatsapp", "messenger", "instagram"];
+const CHANNELS: ChatChannel[] = ["web", "sms", "whatsapp", "messenger", "instagram", "facebook_comment", "instagram_comment"];
 const DELIVERY: DeliveryStatus[] = ["sent", "delivered", "read", "failed"];
 
 export function normalizeWebsiteChat(raw: unknown, defaults?: unknown): WebsiteChat {
@@ -52,6 +52,7 @@ export function normalizeMessage(raw: unknown): ChatMessage {
     at: r.at ? toUtcIso(r.at) : "",
     status: oneOf(r.status, DELIVERY, ""),
     error: toText(r.error),
+    visibility: oneOf(r.visibility, ["public", "private"] as const, ""),
   };
 }
 
@@ -66,6 +67,8 @@ export function normalizeChat(raw: unknown): VisitorChat {
     contact: toText(r.contact),
     lineNumber: toText(r.line_number),
     page: r.page ? { name: toText(rowOf(r.page).name), instagram: toText(rowOf(r.page).instagram) } : null,
+    post: r.post ? { url: toText(rowOf(r.post).url), text: toText(rowOf(r.post).text) } : null,
+    privateSent: toBool(r.private_sent, false),
     status: oneOf(r.status, STATUSES, "open"),
     visitorName: toText(r.visitor_name),
     visitorEmail: toText(r.visitor_email),
@@ -98,7 +101,17 @@ export function normalizeConfig(raw: unknown): WidgetConfig {
 
 /** Who a chat is with, for lists and headings. */
 export const visitorOf = (c: Pick<VisitorChat, "visitorName" | "visitorEmail" | "contact"> & { channel?: VisitorChat["channel"] }) =>
-  c.visitorName || c.visitorEmail || (isMetaChannel(c.channel) ? (c.channel === "instagram" ? "Instagram customer" : "Messenger customer") : c.contact || "Visitor");
+  c.visitorName || c.visitorEmail || (isPageChannel(c.channel) ? PAGE_STRANGER[c.channel as PageChannel] : c.contact || "Visitor");
 
-/** Messenger and Instagram: their `contact` is Meta's id for the person, not something to show or dial. */
+type PageChannel = "messenger" | "instagram" | "facebook_comment" | "instagram_comment";
+const PAGE_STRANGER: Record<PageChannel, string> = {
+  messenger: "Messenger customer", instagram: "Instagram customer", facebook_comment: "Someone on Facebook", instagram_comment: "Someone on Instagram",
+};
+
+/** A comment on one of the Page's posts. */
+export const isCommentChannel = (channel?: string) => channel === "facebook_comment" || channel === "instagram_comment";
+
+/** Anything through a Facebook Page: `contact` is then Meta's id for the person, never shown or dialled. */
+export const isPageChannel = (channel?: string) => isMetaChannel(channel) || isCommentChannel(channel);
+
 export const isMetaChannel = (channel?: string) => channel === "messenger" || channel === "instagram";

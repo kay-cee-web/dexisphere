@@ -32,7 +32,7 @@ export function MetaPagesPanel() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <PanelHeading
           title="Messenger & Instagram"
-          description="Messages to your Facebook Page and Instagram account come into your inbox, and your agent answers them from your Knowledge — day and night."
+          description="Messages and comments on your Facebook Page and Instagram account come into your inbox, and your agent answers them from your Knowledge — day and night."
         />
         {meta.pages.length > 0 && connect}
       </div>
@@ -55,7 +55,7 @@ export function MetaPagesPanel() {
               ))}
             </div>
             <div className="grid gap-1">
-              <p className="text-base font-semibold text-ink">Answer every DM, even at 2 a.m.</p>
+              <p className="text-base font-semibold text-ink">Answer every DM and comment, even at 2 a.m.</p>
               <p className="max-w-[56ch] text-sm text-muted">Your agent replies in seconds, books appointments and saves each person as a customer — and hands over to you when they ask for a person.</p>
             </div>
             <ol className="grid gap-2">
@@ -72,7 +72,7 @@ export function MetaPagesPanel() {
       )}
 
       {meta.pages.map((page) => (
-        <MetaPageCard key={page.id} page={page} busy={meta.busy === page.id} onSave={meta.save} onRemove={meta.remove} />
+        <MetaPageCard key={page.id} page={page} busy={meta.busy === page.id} onSave={meta.save} onRemove={meta.remove} onReconnect={meta.connect} />
       ))}
 
       {meta.pages.length > 0 && (

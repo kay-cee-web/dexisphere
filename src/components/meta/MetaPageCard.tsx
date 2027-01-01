@@ -13,8 +13,15 @@ import { Select } from "@/components/ui/Select";
 import { Switch } from "@/components/ui/Switch";
 import { useAgents } from "@/hooks/useAgents";
 import type { MetaPage, MetaPageInput } from "@/types/metaPages";
+import { MetaCommentSettings } from "./MetaCommentSettings";
 
-type Props = { page: MetaPage; busy: boolean; onSave: (page: MetaPage, input: MetaPageInput, agentName?: string) => void; onRemove: (page: MetaPage) => Promise<void> };
+type Props = {
+  page: MetaPage;
+  busy: boolean;
+  onSave: (page: MetaPage, input: MetaPageInput, agentName?: string) => void;
+  onRemove: (page: MetaPage) => Promise<void>;
+  onReconnect: () => void;
+};
 
 function Picture({ src, name, size = 48 }: { src: string; name: string; size?: number }) {
   if (!src) return <span className="grid shrink-0 place-items-center rounded-full bg-accent-soft font-semibold text-accent" style={{ width: size, height: size }}>{name.charAt(0)}</span>;
@@ -23,7 +30,7 @@ function Picture({ src, name, size = 48 }: { src: string; name: string; size?: n
 }
 
 /** One Facebook Page: on or off, who answers it, and which of its two channels the agent answers. */
-export function MetaPageCard({ page, busy, onSave, onRemove }: Props) {
+export function MetaPageCard({ page, busy, onSave, onRemove, onReconnect }: Props) {
   const { agents } = useAgents();
   const [confirm, setConfirm] = useState(false);
   const ig = page.instagram;
@@ -85,9 +92,14 @@ export function MetaPageCard({ page, busy, onSave, onRemove }: Props) {
         </SettingRow>
       </div>
 
+      <div className="border-t border-line">
+        <MetaCommentSettings page={page} busy={busy} onSave={(input) => onSave(page, input)} onReconnect={onReconnect} />
+      </div>
+
       <footer className="flex flex-wrap items-center gap-2 border-t border-line px-5 py-3">
         <Link href="/records/inbox" className="inline-flex items-center gap-1.5 text-sm text-ink hover:underline">
-          {page.conversations.toLocaleString()} conversation{page.conversations === 1 ? "" : "s"} in your inbox<ArrowRight className="size-3.5" aria-hidden />
+          {page.conversations.toLocaleString()} conversation{page.conversations === 1 ? "" : "s"}
+          {page.comments.count > 0 && ` and ${page.comments.count.toLocaleString()} comment${page.comments.count === 1 ? "" : "s"}`} in your inbox<ArrowRight className="size-3.5" aria-hidden />
         </Link>
         <Button variant="ghost" size="sm" className="ml-auto" iconRight={<Trash2 className="size-3.5" />} onClick={() => setConfirm(true)}>Remove</Button>
       </footer>

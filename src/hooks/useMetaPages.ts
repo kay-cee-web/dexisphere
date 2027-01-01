@@ -7,6 +7,7 @@ import { useOAuthPopup } from "@/hooks/useOAuthPopup";
 import { extractApiError } from "@/lib/api/errors";
 import { fetchMetaPages, removeMetaPage, updateMetaPage } from "@/services/metaPages";
 import type { Connector } from "@/types/connector";
+import { applyInput } from "@/lib/metaPages/normalize";
 import type { MetaPage, MetaPageInput } from "@/types/metaPages";
 import { MessageCircleMore } from "lucide-react";
 
@@ -38,12 +39,14 @@ export function useMetaPages() {
   const keep = (page: MetaPage) => setEdits((e) => ({ ...e, [page.id]: page }));
 
   const save = useCallback(async (page: MetaPage, input: MetaPageInput, agentName?: string) => {
-    keep({ ...page, ...input, ...(agentName !== undefined ? { agentName } : {}) });
+    keep({ ...applyInput(page, input), ...(agentName !== undefined ? { agentName } : {}) });
     setBusy(page.id);
     try {
       const res = await updateMetaPage(page.id, input);
       keep(res.page);
-      if ("isActive" in input) toast.success(res.message);
+      // Switching a Page, saving typed text, or a word from the server (e.g. "connect Facebook again") is said out loud.
+      const typed = "commentPublicText" in input || "commentKeywords" in input;
+      if ("isActive" in input || typed || res.message !== "Saved.") toast.success(res.message);
     } catch (err) {
       keep(page);
       toast.error(extractApiError(err, "Could not save the Page"));

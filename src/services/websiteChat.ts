@@ -56,8 +56,9 @@ export async function fetchChat(chatId: string): Promise<{ chat: VisitorChat; me
   };
 }
 
-export async function replyToChat(chatId: string, text: string): Promise<{ message: string; reply: ChatMessage }> {
-  const { data } = await api.post(`/widget-chats/${encodeURIComponent(chatId)}/reply`, { text });
+/** `privately` on a comment: one private message about it instead of a reply under it. */
+export async function replyToChat(chatId: string, text: string, privately = false): Promise<{ message: string; reply: ChatMessage }> {
+  const { data } = await api.post(`/widget-chats/${encodeURIComponent(chatId)}/reply`, privately ? { text, private: true } : { text });
   assertEnvelope(data, "Could not send the reply");
   return { message: toText(data?.message), reply: normalizeMessage(data?.reply) };
 }

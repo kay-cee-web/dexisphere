@@ -62,11 +62,16 @@ export function nameFromEmail(email: string) {
   return { handle, name: name || handle };
 }
 
-/** Up to two initials, for avatar tiles. */
-export const initialsOf = (name = "") =>
-  name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase())
-    .join("") || "?";
+/** Up to two initials, for avatar tiles. A handle ("@marcus.reed") uses its parts: "MR". */
+export const initialsOf = (name = "") => {
+  const clean = name.trim().replace(/^[@#]+/, "");
+  const parts = clean.includes(" ") ? clean.split(/\s+/) : clean.split(/[._-]+/);
+  return (
+    parts
+      .map((part) => part.replace(/^[^\p{L}\p{N}]+/u, ""))
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((part) => part[0].toUpperCase())
+      .join("") || "?"
+  );
+};

@@ -25,10 +25,10 @@ export function useChatThread(chatId: string, onChanged: () => void) {
   }, [reload]);
 
   const reply = useCallback(
-    async (text: string) => {
+    async (text: string, privately = false) => {
       setSending(true);
       try {
-        toast.success((await replyToChat(chatId, text)).message);
+        toast.success((await replyToChat(chatId, text, privately)).message);
         reload();
         onChanged();
         return true;
